@@ -71,10 +71,16 @@ for(chinese of [false,true]){
         assert.match(modal.html,r.name==='FNO'?/38,812.22/:/12,150.75/);
       }
       if(r.name==='FLARE'){
-        assert.match(modal.html,/Ralston/);
-        assert.match(modal.html,/FP16 \/ FP32/);
+        assert.match(modal.html,/Heun/);
+        assert.match(modal.html,/FP16 \/ BF16 \/ FP32/);
+        assert.match(modal.html,chinese?/稀疏校正/:/sparse correction/);
         assert.equal(r.draws,5);
-        assert.equal(r.angle.toFixed(2),'18.22');
+        assert.equal(r.batch,64);
+        assert.equal(r.complete,992);
+        assert.equal(r.tail,1);
+        assert.equal(r.throughput.toFixed(2),'992.91');
+        assert.equal(r.degrees.toFixed(4),'33.0174');
+        assert.equal(r.angle.toFixed(2),'18.34');
       }
       assert(modal.html.includes(context.window.methodInfo[r.key].paper));
       assert(modal.html.includes(r.throughput.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})));
@@ -88,12 +94,12 @@ const csv = [['method','grid','precision','batch','completed_60s','last_batch','
   'progress_basis','trajectories_per_60s','throughput_rank','test_conditions','predictions_per_condition',
   'references_per_condition','mean_angle_deg','mean_angle_pct','error_rank','inference_protocol','network_calls_10ns']];
 for(const r of speed){
-  csv.push([r.name,'256x256',r.fp===16?'FP16/FP32':'FP'+r.fp,r.batch,r.complete,r.tail,r.share,
+  csv.push([r.name,'256x256',r.name==='FLARE'?'FP16/BF16/FP32':'FP'+r.fp,r.batch,r.complete,r.tail,r.share,
     r.interval?'step_interval_midpoint':'wall_time',r.throughput.toFixed(8),r.rank,
     r.angle==null?'':100,r.draws,r.angle==null?'':5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
     errors.find(v=>r.name===v.name).rank,
-    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase'})[r.name],
-    ({'FNO':11,'U-Net':11,'FLARE':28})[r.name]]);
+    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'heun_10_per_phase_sparse_correction'})[r.name],
+    ({'FNO':11,'U-Net':11,'FLARE':41})[r.name]]);
 }
 const expected=csv.map(row=>row.join(',')).join('\n')+'\n';
 const file='downloads/summary.csv';
