@@ -108,8 +108,8 @@ function command(k){
   $('command').innerHTML=snippet('python -m magbench my_model.py --system '+k+' --out result.json');
 }
 function protocol(){
-  return lead(t('Evaluation protocol','评分规则'),t('We report the original measurements and a weighted score across six dimensions. The physics dimension uses MB9-v1, with nine checks over 235 conditions.','公开八个模型的实测值和六维加权综合分。物理一致性维度采用 MB9-v1，在 235 个条件下检验九个物理量。'))+`
-  <article><h2>${t('Overall score','综合分')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
+  return lead(t('Evaluation protocol','评分规则'),t('The speed leaderboard uses two 5 ns measurements. The physics leaderboard covers five dimensions. The physics dimension uses MB9-v1, with nine checks over 235 conditions.','速度榜采用 5 ns 实测数据。物理表现榜单独汇总五个维度。物理一致性维度采用 MB9-v1，在 235 个条件下检验九个物理量。'))+`
+  <article><h2>${t('Two independent rankings','两个独立榜单')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
   <p>${t('At the tolerance boundary a condition scores 50. Missing a required domain-wall feature scores zero. Invalid shapes, nonfinite values and zero vectors stop the run.','误差恰好等于容差时得 50 分。缺失必需的畴壁特征记零分。形状不符、非有限值或零向量都会中止评测。')}</p>
@@ -206,8 +206,8 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){
 function render(scroll=true){
   const route=location.hash.slice(1);
   const pages={tasks:dimensionTasks,weights:weightPage,start,protocol,resources};
-  const next=route.startsWith('rank-')?route.slice(5):'overview';
-  if(scroll){view=['overview','controls',...dims].includes(next)?next:'overview';passMode=false;sortKey=groupKeys(view)[0]}
+  const next=route.startsWith('rank-')?route.slice(5):'speed';
+  if(scroll){view=['speed','quality','controls',...dims].includes(next)?next:'speed';passMode=false;sortKey=groupKeys(view)[0]}
   page=Object.hasOwn(pages,route)?route:'home';
   if(dialog.open)dialog.close();
   document.title='MagBench · '+(page==='home'?t('Magnetization dynamics benchmark','磁化动力学基准'):label(page));

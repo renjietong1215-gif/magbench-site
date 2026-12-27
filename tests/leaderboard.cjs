@@ -46,3 +46,27 @@ for(const k of keys){
 assert.equal(scoreRules.points(measuredRuns.NeuralMAG,'G4'),scoreRules.points(measuredRuns.MagneX,'G4'));
 assert.throws(()=>computeScores({...scoreConfig,physics:-1}));
 console.log('Checked 1,880 cases, 18 weights, six dimensions, tied ranks and weighted totals.');
+
+const speed = publicRanks(scoreConfig,'speed'), quality = publicRanks(scoreConfig,'quality');
+const latency = '5000ps_L1_ms', throughput = '5000ps_Q48_fields_per_s';
+for(const r of speed){
+  const key = measuredRuns[r.name];
+  const faster = labels.filter(n=>measuredRuns[n][latency]<key[latency]).length;
+  const higher = labels.filter(n=>measuredRuns[n][throughput]>key[throughput]).length;
+  assert(Math.abs(r.total-100*(1-(faster+higher)/14))<1e-8);
+}
+assert.equal(speed.filter(r=>r.rank===1).length,2);
+assert.equal(speed.find(r=>r.name==='FLARE').rank,4);
+for(const r of quality) {
+  const physical = keys.filter(k=>k!=='cost');
+  const target = physical.reduce((s,k)=>s+r.scores[k]*scoreConfig[k],0)/(100-scoreConfig.cost);
+  assert(Math.abs(r.total-target)<1e-7);
+}
+const before=JSON.stringify({speed,quality});
+for(const n of labels){
+  for(const k of scoreRules.groups.cost.flat()){
+    if(k!==latency&&k!==throughput)measuredRuns[n][k]=0;
+  }
+}
+assert.equal(JSON.stringify({speed:publicRanks(scoreConfig,'speed'),quality:publicRanks(scoreConfig,'quality')}),before);
+console.log('Verified the independent 5 ns and physical leaderboards.');

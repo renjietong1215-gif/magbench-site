@@ -1,9 +1,13 @@
 'use strict';
 const rules=window.scoreRules, dims=Object.keys(rules.groups), cfg=window.scoreConfig;
-const ranked=window.computeScores(cfg), runs=window.measuredRuns, names=ranked.map(r=>r.name);
-const totals=Object.fromEntries(ranked.map(r=>[r.name,{total:r.total,...r.scores}]));
+const physical=dims.filter(k=>k!=='cost'), speedKeys=['5000ps_L1_ms','5000ps_Q48_fields_per_s'];
+const qualityShare=d=>100*cfg[d]/physical.reduce((s,k)=>s+cfg[k],0);
+const shareLabel=d=>d==='cost'?'5 ns':+qualityShare(d).toFixed(3)+'%';
+const ranked=window.publicRanks(cfg,'speed'),qualityRanks=window.publicRanks(cfg,'quality');
+const runs=window.measuredRuns, names=ranked.map(r=>r.name);
+const totals=Object.fromEntries(qualityRanks.map(r=>[r.name,{quality:r.total,...r.scores,speed:ranked.find(a=>a.name===r.name).total}]));
 const dimTitle=d=>({
- total:t('Overall','综合分'),overview:t('Overview','总榜'),physics:t('Physics','物理一致性'),
+ speed:t('5 ns speed','5 ns 速度榜'),quality:t('Physical performance','物理表现榜'),physics:t('Physics','物理一致性'),
  texture:t('Spin texture','自旋纹理'),symmetry:t('Symmetry','对称性'),thermal:t('Thermal','热涨落'),
  generalization:t('Generalization','跨条件泛化'),cost:t('Compute','计算成本'),controls:t('Controls','对照基线')
 })[d];
@@ -14,11 +18,11 @@ function dimText(d){
    symmetry:t('Reflect both film and drive, then map the output back. Mirror error and the number of correct energy orders in both orientations each carry half the weight.','将薄膜和驱动一起反射，再把预测结果映回原坐标。镜像误差与两种朝向都排对能量顺序的对数各占一半。'),
    thermal:t('For each of 33 inputs, compare 1,024 sampled endpoints with an independent RK4 ensemble. Energy distance, longitudinal distribution error and the four-budget mean of probability scores each count one third.','33 个输入各采样 1,024 次，与独立 RK4 参考分布比较。能量距离、纵向分布误差、四种采样预算下概率得分的均值各占三分之一。'),
    generalization:t('At 500 ps, pair 96 base inputs with each of seven changes. Changed-field error E and response R each carry half the weight. The base error is for context.','在 500 ps，将 96 个基准输入与七种变化逐一配对。变化后的场误差 E 和响应得分 R 各占一半，分别对七项等权汇总。基准误差只作参照。'),
-   cost:t('One NVIDIA H200 in eager mode. Latency, throughput and peak reserved memory each count one third. Average over both horizons and, for memory, both batch sizes. Local timings remain separate.','单张 NVIDIA H200，即时执行。延迟、吞吐量和峰值预留显存的得分各占三分之一。两个时距等权，显存还对两种批大小取平均。本机计时另列。')
+   cost:t('Only 5 ns delivery latency for a single field and throughput in batches of 48 count toward speed, with equal shares. Both were measured on one NVIDIA H200 in eager mode. Memory and 0.5 ns measurements are shown for context. We did not measure 5 ns field accuracy.','速度榜仅使用 5 ns 的单条交付延迟与批量 48 的吞吐量，两项等权。采用单张 NVIDIA H200 即时执行。显存及 0.5 ns 数据只作参照。5 ns 未测场精度。')
   })[d];
 }
 function rubric(){
- return t('For each scored measurement, rank all eight fitted models in the indicated direction at the displayed precision. Convert the average place for ties to points with 100 × (8 − place) / 7. Average the points within each group, then combine the six dimension scores using the percentages shown. The result is relative to this fixed cohort. Zero means last place on a metric.','将八个实测模型按各项指标的优劣方向排序，按展示精度判定并列，并列取所占名次的平均值。单项相对分 = 100 × (8 − 平均名次) / 7。先在各组内平均，再按六维配比加权。这是固定八个模型间的相对分，单项 0 分表示该项排在末位。');
+ return t('Speed and physical performance are ranked independently. Rank the eight fitted models on each metric in the direction shown. Use displayed precision and average tied places. Convert place to points with 100 × (8 − place) / 7. The speed score averages the two 5 ns metrics. Physical performance combines five dimension scores using the shares below. All scores are relative to these eight runs.','速度与物理表现分开排名。每个指标按箭头方向排列八个模型，按展示精度判定并列，并列取所占名次的平均值。单项相对分 = 100 × (8 − 平均名次) / 7。速度分只取 5 ns 两项的平均。物理表现分按下列比例汇总五维得分。分数反映这八次实测之间的相对位置。');
 }
 function metricBook(){
  const book={};
@@ -58,5 +62,6 @@ function metricBook(){
    for(const b of [1,48])add('cost',prefix+'R'+b+'_MiB',tag+t('Memory','显存')+' B'+b,t('Peak GPU memory reserved by PyTorch, including its cache, for the indicated batch size.','该批大小下 PyTorch 峰值预留显存，包括分配器缓存。'),' MiB');
  }
  for(const b of [1,48])add('cost','E_B'+b,t('Timed E','计时误差 E')+' B'+b,t('Field RMS error of the actual timed outputs at 0.5 ns. At 5 ns only computational cost was measured.','使用 0.5 ns 计时调用的实际输出计算场均方根误差。5 ns 只测计算开销。'));
+ for(const m of Object.values(book))if(m.d==='cost'&&!speedKeys.includes(m.key))m.neutral=true;
  return book;
 }

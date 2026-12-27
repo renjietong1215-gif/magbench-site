@@ -114,27 +114,40 @@ Normalize each spin and store predictions as float32 before computing difference
 
 The local evaluator times single-field film calls using the generalization base inputs and seeds. After three warm-ups at each horizon, report median elapsed milliseconds for 96 inputs at 500 ps (`500ps_L1_ms`) and a fixed subset of 20 at 5,000 ps (`5000ps_L1_ms`). This includes the adapter, transfers, output checks, normalization and conversion to float32. `E_B1` is the pooled field error of the timed 500 ps predictions. At 5,000 ps only cost is measured.
 
-The leaderboard uses a single NVIDIA H200 in eager mode. At both horizons it measures single-field latency, median throughput in fields/s over ten passes of 96 fields in batches of 48, and peak PyTorch reserved GPU memory in MiB including cache at batch sizes 1 and 48. Local timing depends on hardware. The local report omits batch throughput and GPU memory, so it cannot establish a comparable total.
+The benchmark uses a single NVIDIA H200 in eager mode. At both horizons it measures single-field latency, median throughput in fields/s over ten passes of 96 fields in batches of 48, and peak PyTorch reserved GPU memory in MiB including cache at batch sizes 1 and 48. Local timing depends on hardware. Local reports omit batch throughput and GPU memory.
 
 ## Leaderboard scoring
 
-The [scoring code](docs/scoring.js) ranks a fixed cohort of [eight fitted models](README.md#methods) on each scored measurement. Local reports and CPU controls do not change those ranks. The table lists the groups in each dimension. Arrows indicate the preferred direction. The percentages are the release settings. The [active configuration](docs/config.js) determines the displayed total.
+Both leaderboards use a fixed cohort of [eight fitted models](README.md#methods). The [scoring code](docs/scoring.js) converts each scored measurement into relative points. Local reports and CPU controls leave both rankings unchanged.
+
+1. Round raw values using JavaScript `toFixed` before comparing. Use integer counts, two decimal places for G1–G9, R, milliseconds, fields/s and percentage points, and five for the remaining scored values.
+2. Assign places from 1 to 8. Tied values share the average of the places they occupy. A place $p$ earns $100(8-p)/7$ points. For example, two models tied for first each receive place 1.5 and approximately 92.86 points.
+3. Calculate each leaderboard score from unrounded points as described below. Rank scores in descending order at two decimal places. Equal displayed scores share a rank and the next rank skips the occupied places, as in 1, 1, 3.
+
+### Speed
+
+The [default leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) uses only the 5 ns prediction horizon. The speed score is the arithmetic mean of the relative points for these two measurements.
+
+| Measurement | Metric | Preferred direction | Weight |
+|---|---|---|---:|
+| Single-field latency | `5000ps_L1_ms` | Lower milliseconds | 50% |
+| Batch-48 throughput | `5000ps_Q48_fields_per_s` | Higher fields/s | 50% |
+
+Select either column heading to view the independent ranking for that measurement. All 0.5 ns measurements and GPU memory at both horizons are shown only in the raw data and details. They carry no ranking weight.
+
+### Physical performance
+
+The [physical performance leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) uses five dimensions. Average relative points equally within each group, then average the groups equally within each dimension. For example, the four probability errors together account for one-third of the thermal score. Arrows indicate which values rank higher.
 
 | Dimension | Weight | Equally weighted groups |
 |---|---:|---|
-| Physics | 13.33% | Nine check means G1–G9 ↑ |
-| Spin texture | 6.67% | `mean_error` ↓ |
-| Symmetry | 4.44% | `mirror` ↓ · `both` ↑ |
-| Thermal fluctuations | 6.67% | `energy_x1000` ↓ · `Iz_x1000` ↓ · four probability errors ↓ |
-| Generalization | 8.89% | Seven changed-field errors E ↓ · seven response scores R ↑ |
-| Compute cost | 60% | Two latencies ↓ · two throughputs ↑ · four reserved-memory measurements ↓ |
+| Physics | 33.325% | Nine check means G1–G9 ↑ |
+| Spin texture | 16.675% | `mean_error` ↓ |
+| Symmetry | 11.100% | `mirror` ↓ · `both` ↑ |
+| Thermal fluctuations | 16.675% | `energy_x1000` ↓ · `Iz_x1000` ↓ · four probability errors ↓ |
+| Generalization | 22.225% | Seven changed-field errors E ↓ · seven response scores R ↑ |
 
-1. Round raw values using JavaScript `toFixed` before comparing. Use integer counts and MiB, two decimal places for G1–G9, R, milliseconds, fields/s and percentage points, and five for the remaining scored values.
-2. Assign places from 1 to 8. Tied values share the average of the places they occupy. A place $p$ earns $100(8-p)/7$ points. For example, two models tied for first each receive place 1.5 and approximately 92.86 points.
-3. Average points equally within each group, then average the groups equally within each dimension. This gives the four thermal probability errors a combined one-third of the thermal score. Pass counts, `base_E`, timed errors and all other unlisted metrics are diagnostics.
-4. Multiply each unrounded dimension score by its percentage weight and sum the contributions, dividing by 100. Sort totals descending at two decimal places. Equal displayed totals share a rank and the next rank skips the occupied places, as in 1, 1, 3.
-
-The overall score describes relative standing among these eight models. Inspect raw errors and pass counts to judge whether a model meets a physical tolerance.
+Normalize the five weights to sum to 100% and calculate the weighted mean of the five unrounded dimension scores. The table gives the launch weights. Pass counts, `base_E` and other unlisted metrics are diagnostics. Inspect raw errors and pass counts to judge whether a model meets a physical tolerance.
 
 ## Reference data
 

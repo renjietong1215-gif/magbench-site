@@ -1,8 +1,8 @@
 # MagBench
 
-[Interactive leaderboard](https://renjietong1215-gif.github.io/magbench-site/) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
+[Speed](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) · [Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
 
-MagBench evaluates magnetization dynamics from an initial spin field, material parameters and a prediction time. Implement one Python function to test your model locally. The full suite covers **physics, spin texture, symmetry, thermal fluctuations, generalization and compute cost**.
+MagBench evaluates magnetization dynamics from an initial spin field, material parameters and a prediction time. Compare eight fitted models on separate **speed** and **physical performance** leaderboards, or implement one Python function to test your model locally.
 
 ## Run a benchmark
 
@@ -75,15 +75,16 @@ The [downloader](tools/fetch_weights.py) checks each file's size and SHA-256 aga
 
 ## Interpret results
 
-Choose **Load results** on the [website](https://renjietong1215-gif.github.io/magbench-site/) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser and leave the eight-model leaderboard unchanged. Compare raw measurements under matching settings. Local cost reports measure single-request latency on your hardware. The leaderboard also requires throughput and memory measurements on a common GPU.
+Choose **Load results** on the [website](https://renjietong1215-gif.github.io/magbench-site/) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser. Both leaderboards use the same eight fitted models and rank each scored measurement within that group. Local runs leave the rankings unchanged.
 
-For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. The leaderboard ranks the **eight fitted models** separately on each scored measurement. First place earns 100 points and last place earns zero, with ties sharing the average. The [scoring rules](PROTOCOL.md#leaderboard-scoring) combine these relative points into six dimension scores and a weighted total. The release assigns **60% to compute cost**. Check the [active weights](docs/config.js) when comparing totals.
+- **[Speed](https://renjietong1215-gif.github.io/magbench-site/#rank-speed)** opens by default. It gives equal weight to relative points for single-field latency and batch-48 throughput at a 5 ns prediction horizon on one NVIDIA H200. Select either column heading for its independent ranking. GPU memory and all 0.5 ns measurements appear only in the raw data and details. Local timings measure single-field latency on your hardware.
+- **[Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality)** combines physics, spin texture, symmetry, thermal fluctuations and generalization. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#leaderboard-scoring) for the five weights, metric groups and handling of ties.
 
 This is an open self-test. Inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
 
 ## Methods
 
-The leaderboard measures MagBench adaptations of the following methods. Training data, supervision and pretraining vary by method. The results describe these fitted models under the benchmark protocol.
+The leaderboards measure MagBench adaptations of the following methods. Training data, supervision and pretraining vary by method. The results describe these fitted models under the benchmark protocol.
 
 - [FLARE (arXiv preprint, v2)](https://arxiv.org/abs/2609.34070v2) · [NeuralMAG](https://www.nature.com/articles/s42256-024-00914-7) · [MagneX](https://doi.org/10.1109/TMAG.2026.3752386) · [Schaffer–Exl AD](https://doi.org/10.1088/2632-2153/aebff4)
 - [CNO-FM](https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html) · [DPOT-Ti](https://proceedings.mlr.press/v235/hao24d.html) · [FNO](https://openreview.net/forum?id=c8P9NQVtmnO) · [U-Net](https://doi.org/10.1007/978-3-319-24574-4_28)
