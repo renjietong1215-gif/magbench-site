@@ -7,7 +7,7 @@ const ranked=window.publicRanks(cfg,'speed'),qualityRanks=window.publicRanks(cfg
 const runs=window.measuredRuns, names=ranked.map(r=>r.name);
 const totals=Object.fromEntries(qualityRanks.map(r=>[r.name,{quality:r.total,...r.scores,speed:ranked.find(a=>a.name===r.name).total}]));
 const dimTitle=d=>({
- speed:t('5 ns speed','5 ns 速度榜'),quality:t('Physical performance','物理表现榜'),physics:t('Physics','物理一致性'),
+ speed:t('Speed','速度榜'),quality:t('Physical performance','物理表现榜'),physics:t('Physics','物理一致性'),
  texture:t('Spin texture','自旋纹理'),symmetry:t('Symmetry','对称性'),thermal:t('Thermal','热涨落'),
  generalization:t('Generalization','跨条件泛化'),cost:t('Compute','计算成本'),controls:t('Controls','对照基线')
 })[d];

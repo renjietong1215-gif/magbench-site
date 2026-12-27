@@ -147,15 +147,15 @@ function table(){
   ${overview?`<button class="btn small" data-export>${icon('download',16)}${t('Export CSV','导出 CSV')}</button>`:`<a class="btn small" download href="downloads/${csv}.csv">${icon('download',16)}CSV</a>`}</div></div>
   <div class="boards">${['speed','quality'].map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${icon(d==='speed'?'chart':'spin',18)}${dimTitle(d)}</a>`).join('')}</div>
   <div class="filters dim-tabs">${tabs.map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${dimTitle(d)}</a>`).join('')}</div>
-  <div class="rank-caption"><div>${controls?t('Five analytical and numerical controls · Unranked','五个解析与数值对照 · 不参与排名'):`${t('Ranked by','排名依据')} <b>${displayTitle(sortKey)} ${direction(sortKey)}</b>`}
+  <div class="rank-caption"><div>${controls?t('Five analytical and numerical controls · Unranked','五个解析与数值对照 · 不参与排名'):`${t('Ranked by','排名依据')} <b>${sortKey==='speed'?t('Speed score','速度分'):sortKey==='quality'?t('Physics score','物理表现分'):view==='speed'?displayTitle(sortKey).split(' · ').pop():displayTitle(sortKey)} ${direction(sortKey)}</b>`}
   <button class="text-link" ${overview?'data-rules':controls?'data-help="physics"':'data-guide="'+view+'"'}>${icon('info',15)} ${t('How to read this','计分说明')}</button></div>
   ${modeSwitch?`<button class="text-link" data-toggle-pass>${passMode?t('View mean scores','查看均分'):t('View pass counts','查看通过数')} ⇄</button>`:
-  !overview?`<label class="metric"><select id="sort-metric" aria-label="${t('Rank by','排名指标')}">${cols.filter(k=>!isNeutral(k)).map(k=>`<option value="${k}" ${k===sortKey?'selected':''}>${displayTitle(k)} ${direction(k)}</option>`).join('')}</select>${icon('down',15)}</label>`:`<span>${view==='speed'?t('NVIDIA H200 · 5 ns · 27 Dec 2026','单张 NVIDIA H200 · 5 ns · 2026 年 12 月 27 日'):t('Five physical dimensions','五个物理维度')}</span>`}</div>`;
+  !overview?`<label class="metric"><select id="sort-metric" aria-label="${t('Rank by','排名指标')}">${cols.filter(k=>!isNeutral(k)).map(k=>`<option value="${k}" ${k===sortKey?'selected':''}>${displayTitle(k)} ${direction(k)}</option>`).join('')}</select>${icon('down',15)}</label>`:`<span>${view==='speed'?t('NVIDIA H200 · 27 Dec 2026','单张 NVIDIA H200 · 2026 年 12 月 27 日'):t('Five physical dimensions','五个物理维度')}</span>`}</div>`;
  if($('sort-metric'))$('sort-metric').onchange=e=>{sortKey=e.target.value;table()};
  const header=k=>{
    const m=book[k],a=m?.title.split(' · ');
    const title=view==='speed'?(k==='speed'?t('Speed score','速度分'):k===speedKeys[0]?t('Latency','单条延迟'):t('Throughput','吞吐量')):overview?k==='quality'?t('Physics score','物理表现分'):dimTitle(k):m.d==='physics'?a[0]:m.d==='cost'&&a.length>1?a[1]:m.title;
-   const sub=view==='speed'?(k==='speed'?t('5 ns only','仅 5 ns'):k===speedKeys[0]?'5 ns · B = 1':'5 ns · B = 48'):overview?k==='quality'?'100%':shareLabel(k):m.d==='physics'?a[1]:m.d==='cost'&&a.length>1?a[0]:'';
+   const sub=view==='speed'?(k==='speed'?t('out of 100','满分 100'):k===speedKeys[0]?'B = 1':'B = 48'):overview?k==='quality'?'100%':shareLabel(k):m.d==='physics'?a[1]:m.d==='cost'&&a.length>1?a[0]:'';
    return `<th class="${k===sortKey&&!controls?'active':''}"><button ${controls?'data-case="'+k.at(-1)+'"':m?.neutral?'data-raw="'+k+'"':'data-sort="'+k+'"'}>${title} ${controls?'':direction(k)}${sub?`<small>${sub}</small>`:''}</button></th>`;
  };
  const head=`<thead><tr><th class="pinned">${controls?'':`<span class="place">#</span>`}${t('Model','模型')}</th>${cols.map(header).join('')}${controls?'':`<th>${label('weights')}</th>`}</tr></thead>`;
