@@ -9,8 +9,8 @@ const summaryRows = [
   {key:'FNO', grid:256, fp:64, batch:32, complete:7184, tail:8, share:0.6204856693333266, degrees:45.10048552849492, draws:1},
   {key:'U-Net', grid:256, fp:64, batch:64, complete:2216, tail:8, share:0.6679392803951709, degrees:37.36932300614247, draws:1},
   {key:'FLARE', grid:256, fp:16, batch:64, complete:1442, tail:1, share:0.05528454748990225, degrees:32.79073209934553, draws:5},
-  {key:'Schaffer–Exl AD', grid:256, fp:64, batch:128, complete:976, tail:1, share:0.5788334927331197, degrees:40.96663517707335, draws:1},
   {key:'DPOT-Ti', grid:256, fp:64, batch:32, complete:758, tail:1, share:0.6042539162112961, degrees:34.262169601869495, draws:1},
+  {key:'Schaffer–Exl AD', grid:256, fp:64, batch:128, complete:576, tail:1, share:0.8371207916272412, degrees:35.957291097451076, draws:1},
   {key:'CNO-FM', grid:256, fp:64, batch:16, complete:108, tail:1, share:0.9176938028255427, degrees:51.45332906885586, draws:1},
   {key:'NeuralMAG', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0172, interval:[0.54784,0.55296]},
   {key:'MagneX', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0164, interval:[0.52224,0.52736]}
@@ -47,8 +47,8 @@ function summaryRules() {
 const formatCount = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function showSummaryRow(r) {
   const note = {
-    'AD':t('AD integrates the latent dynamics with adaptive Tsit5 steps. Relative tolerance is 10⁻⁷ and absolute tolerance is 10⁻⁹.',
-      'AD 用 Tsit5 自适应步长积分潜空间动力学，相对容差为 10⁻⁷，绝对容差为 10⁻⁹。'),
+    'AD':t('AD maps the current onto a 14 × 14 latent grid by area. The quadratic energy term includes the outer ring. One latent state evolves continuously through pulse shutoff. The adaptive Tsit5 solver uses relative and absolute tolerances of 10⁻⁷ and 10⁻⁹.',
+      'AD 按面积加权将电流图映射到 14 × 14 的潜空间网格，二次能量项覆盖最外圈。撤流后从通电末的状态继续演化。Tsit5 自适应积分的相对容差为 10⁻⁷，绝对容差为 10⁻⁹。'),
     'FLARE':t('FLARE samples two rotation fields by flow matching. During the pulse and again after shutoff, seven second-order Ralston steps call the velocity network 14 times. The two segments use independent noise. The validation split determined the sampler with weights held fixed. FP16 autocast, fused normalization and CUDA Graphs accelerate the network. Integration and field delivery use FP32.',
       'FLARE 通过流匹配分别采样通电和撤流两段的旋转场。每段用二阶 Ralston 法积分 7 步，调用速度场网络 14 次，两段使用独立噪声。采样设置在验证集上选定，模型权重冻结。网络采用 FP16 混合精度、融合归一化算子和 CUDA Graph 加速。积分和磁化场回传使用 FP32。'),
     'FNO':t('FNO predicts the field at each window boundary. It enforces conjugate symmetry before the real inverse Fourier transform.',
@@ -87,8 +87,8 @@ function showSummaryRow(r) {
     ${r.name==='AD' ? `<h3>${t('Separate check · 12 local pulses','独立复测 · 12 组局域脉冲')}</h3>
     <p>${t('The same AD weights were evaluated on one initial field with local pulses at four sites. Each condition pairs one prediction with 300 MuMax3 reference fields. This check is separate from the 100-condition ranking.',
       '使用同一份 AD 权重，在同一初态的四个位置施加局域脉冲。每组用 1 个预测场与 300 个 MuMax3 参考场逐一比较。这 12 组结果单独报告，不计入首页 100 组测试排名。')}</p>
-    <p>${t('Mean angular error at pulse shutoff','通电末平均夹角')} <b>29.87°</b><br>
-    ${t('Mean angular error after 3.5 ns of relaxation','撤流 3.5 ns 后平均夹角')} <b>37.57°</b></p>
+    <p>${t('Mean angular error at pulse shutoff','通电末平均夹角')} <b>29.49°</b><br>
+    ${t('Mean angular error after 3.5 ns of relaxation','撤流 3.5 ns 后平均夹角')} <b>32.54°</b></p>
     <p><a download href="downloads/ad-local.csv">${t('Download the local pulse results (CSV)','下载局域脉冲汇总（CSV）')}</a></p>` : ''}
     <button class="text-link" data-summary-rules>${icon('info',16)} ${t('Measurement details','查看测量方法')}</button>`,
     `1 × H200 · ${r.grid} × ${r.grid}`);

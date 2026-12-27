@@ -42,7 +42,7 @@ for(let i=1;i<models.length;i++){
   assert(speed[i-1].throughput>=speed[i].throughput);
   assert((errors[i-1].angle??Infinity)<=(errors[i].angle??Infinity));
 }
-for(const [name,throughput,error] of [['AD','976.58','22.76'],['FNO','7188.96','25.06'],['U-Net','2221.34','20.76']]){
+for(const [name,throughput,error] of [['AD','576.84','19.98'],['FNO','7188.96','25.06'],['U-Net','2221.34','20.76']]){
   const r=speed.find(r=>r.name===name);
   assert.equal(r.throughput.toFixed(2),throughput);
   assert.equal(r.angle.toFixed(2),error);
@@ -71,8 +71,11 @@ for(chinese of [false,true]){
         assert.match(modal.html,r.name==='FNO'?/38,812.22/:/12,150.75/);
       }
       if(r.name==='AD'){
-        assert.match(modal.html,/29\.87°/);
-        assert.match(modal.html,/37\.57°/);
+        assert.match(modal.html,/14 × 14/);
+        assert.match(modal.html,chinese?/最外圈/:/outer ring/);
+        assert.match(modal.html,/Tsit5/);
+        assert.match(modal.html,/29\.49°/);
+        assert.match(modal.html,/32\.54°/);
         assert.match(modal.html,/300 .*MuMax3/);
         assert.match(modal.html,/downloads\/ad-local\.csv/);
       } else assert(!modal.html.includes('ad-local.csv'));
@@ -101,7 +104,7 @@ for(const r of speed){
     r.interval?'step_interval_midpoint':'wall_time',r.throughput.toFixed(8),r.rank,
     r.angle==null?'':100,r.draws,r.angle==null?'':5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
     errors.find(v=>r.name===v.name).rank,
-    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase'})[r.name],
+    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase','AD':'adaptive_tsit5'})[r.name],
     ({'FNO':11,'U-Net':11,'FLARE':28})[r.name]]);
 }
 const local=read('downloads/ad-local.csv').trim().split('\n').slice(1).map(line=>line.split(','));
@@ -109,7 +112,7 @@ assert.equal(local.length,2);
 for(const [i,r] of local.entries()){
   assert.deepEqual(r.slice(0,7),['AD','local_drive','256x256','12','4','1','300']);
   assert.equal(r[7],['pulse_end','after_3.5_ns_relaxation'][i]);
-  assert.equal(Number(r[8]).toFixed(2),['29.87','37.57'][i]);
+  assert.equal(Number(r[8]).toFixed(2),['29.49','32.54'][i]);
   assert(Math.abs(Number(r[8])/1.8-Number(r[9]))<1.e-8);
 }
 const expected=csv.map(row=>row.join(',')).join('\n')+'\n';
