@@ -22,7 +22,7 @@ for(const n of labels){
     assert.equal(+(group.reduce((s,v)=>s+v.score,0)/group.length).toFixed(2),r['G'+g]);
     assert.equal(group.filter(c=>c.passed).length,r['passG'+g]);
     for(const c of group){
-      const ratio=Math.max(...Object.keys(c.errors).map(k=>c.errors[k]/c.limits[k]));
+      const ratio=c.failure?Infinity:Math.max(...Object.keys(c.errors).map(k=>c.errors[k]/c.limits[k]));
       assert(Math.abs(c.score-100/(1+ratio))<1e-7);
       assert.equal(c.passed,ratio<=1);
     }
@@ -56,7 +56,7 @@ for(const r of speed){
   assert(Math.abs(r.total-100*(1-(faster+higher)/14))<1e-8);
 }
 assert.equal(speed.filter(r=>r.rank===1).length,2);
-assert.equal(speed.find(r=>r.name==='FLARE').rank,4);
+for(const r of speed)assert.equal(r.rank,1+speed.filter(t=>+t.total.toFixed(2)>+r.total.toFixed(2)).length);
 for(const r of quality) {
   const physical = keys.filter(k=>k!=='cost');
   const target = physical.reduce((s,k)=>s+r.scores[k]*scoreConfig[k],0)/(100-scoreConfig.cost);

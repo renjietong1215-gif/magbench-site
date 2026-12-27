@@ -4,7 +4,7 @@ window.weights = [
     "system": "spin",
     "file": "flare-spin.pt",
     "bytes": 14607011,
-    "sha256": "4f2dcecb86764c22169318de79d0fda71a402fa812fb504800bd092fe8b5419f",
+    "sha256": "6a2d880ac5ce8b9e58456157efd25321a302d6224bb122f81eb78661c3b95d5f",
     "tensors": 165
   },
   {
@@ -20,7 +20,7 @@ window.weights = [
     "system": "spin",
     "file": "magnex-spin.pt",
     "bytes": 9462586,
-    "sha256": "aba0b7b368c7e8ea0957a3a3766711d8c23e005e2449d95415ff359d0bef7c84",
+    "sha256": "f171583bda813e9a2a80e1a4e7b1aaea70cd9f3deeb5434ccb5b8602cce01c59",
     "tensors": 20
   },
   {
@@ -52,7 +52,7 @@ window.weights = [
     "system": "wall",
     "file": "flare-wall.pt",
     "bytes": 14606562,
-    "sha256": "b4fa5bb0ae014cff243a115cdd7d371892c23b23fb63b57027d2205b0764aa63",
+    "sha256": "6be2cd7ebe73458662519825535cd99aea5cb9c1a78a8ada029ddbad1fafb7fc",
     "tensors": 164
   },
   {
@@ -68,7 +68,7 @@ window.weights = [
     "system": "wall",
     "file": "magnex-wall.pt",
     "bytes": 9462586,
-    "sha256": "e047587e7746bcedccbc7c04720d29a674cd5796a04311a1477cb9a98a745664",
+    "sha256": "6acf7116502f81366b103faa4ac28c686ffba104395d1c9f769f2e865b9123d0",
     "tensors": 20
   },
   {
@@ -100,7 +100,7 @@ window.weights = [
     "system": "film",
     "file": "flare-film.pt",
     "bytes": 14606562,
-    "sha256": "e9b0bfe4ce25a1382cbed839ebfbc699930ead743822f725ec8c88f8ae4a96d6",
+    "sha256": "2d66a42142e2dd79cc6a285cf7c2f2e83397f39f9e9f33d07fe1a4dc22c4b861",
     "tensors": 164
   },
   {
@@ -116,7 +116,7 @@ window.weights = [
     "system": "film",
     "file": "magnex-film.pt",
     "bytes": 9462586,
-    "sha256": "d3657b87f871192d1b56e35049ca90b13eafb17ab3f64af592b61ca3ef2c81a2",
+    "sha256": "e6cba773297e4f9ae9df62e15f59c6a087683adb6ef2b75706617956c5bb86df",
     "tensors": 20
   },
   {

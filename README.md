@@ -4,6 +4,8 @@
 
 MagBench evaluates magnetization dynamics from an initial spin field, material parameters and a prediction time. Compare eight fitted models on separate **speed** and **physical performance** leaderboards, or implement one Python function to test your model locally.
 
+The [P2 v2 weights](https://github.com/renjietong1215-gif/magbench-site/releases/tag/p2-v2) accompany the current H200 measurements. We refitted FLARE and MagneX, retained the other six fits and remeasured all eight models. If you used the [previous kit](https://github.com/renjietong1215-gif/magbench-site/tree/a333f0ec44427d867d2ebb21ac0f1a57aca96853), keep those weights in a separate directory.
+
 ## Run a benchmark
 
 Use Python 3.10 or newer. From the unzipped `magbench-mb9-v1` folder or the repository root, run a CPU example with NumPy.

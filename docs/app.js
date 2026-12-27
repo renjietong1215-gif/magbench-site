@@ -54,7 +54,7 @@ function chrome() {
   $('tools').innerHTML=`<button id="language">${icon('globe',17)} ${zh?'EN':'中文'}</button><a href="${repo}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github',20)}<span>GitHub</span></a><button id="menu" aria-label="${t('Navigation','导航')}" aria-expanded="false">${icon('menu',22)}</button>`;
   $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',String($('nav').classList.toggle('open')))};
   $('language').onclick=()=>{zh=!zh;try{localStorage.setItem('mb-language',zh?'zh':'en')}catch{} render(false)};
-  $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench <small>P2 · v1</small></span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
+  $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench <small>P2 · v2</small></span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
 }
 const systemBadge = k => `<span class="system ${k}">${icon(k,17)}${sys(k)}</span>`;
 const number = x => x.toFixed(2);

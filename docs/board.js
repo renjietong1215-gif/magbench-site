@@ -1,7 +1,7 @@
 'use strict';
 let view='speed',sortKey='speed',passMode=false;
 const checkpoints = n=>window.weights.filter(w=>w.model===n);
-const release=()=>repo+'/releases/download/p2-v1/';
+const release=()=>repo+'/releases/download/p2-v2/';
 const methodPaper=n=>`<a class="paper" href="${window.methodInfo[n].paper}" target="_blank" rel="noopener">${t('Paper','论文')}${window.methodInfo[n].preprint?t(' · preprint',' · 预印本'):''} ↗</a>`;
 const scoreKeys=()=>['quality','speed',...physical];
 const metricsOf=d=>Object.values(metricBook()).filter(x=>x.d===d);
@@ -39,7 +39,7 @@ function weightList(n){
  }).join('')}</div>`;
 }
 function weightPage(){
- return lead(t('Reference weights','参考权重'),t('These are the fitted parameters used in the leaderboard. Choose a model and a physical system. Each PyTorch state dictionary contains only tensors and buffers.','这里提供榜单实测所用的模型参数。按模型和物理体系下载，每个 PyTorch 状态字典仅含张量和缓冲区。'))+
+ return lead(t('Reference weights','参考权重'),t('P2 v2 includes new fits for FLARE and MagneX. The other six models use their previous fits. All eight were remeasured on H200. Choose a system to download its PyTorch state dictionary.','P2 v2 更新了 FLARE 和 MagneX 的训练权重，其他六个模型沿用原权重。八个模型均在 H200 上重新测量。按体系下载对应的 PyTorch 状态字典。'))+
  `<div class="actions"><a class="btn" href="downloads/weights.json" download>${icon('file')}${t('Manifest','文件清单')} · JSON</a>
  <a class="btn" href="${release()}SHA256SUMS">${icon('download')}SHA256SUMS</a><a href="NOTICES.txt">${t('Notices','版权声明')}</a></div>
  <div class="weight-list">${names.map((n,i)=>`<section><div class="method-line"><button class="model-link" data-run="${i}">${n} ${icon('more',15)}</button>${methodPaper(n)}</div>
@@ -130,7 +130,7 @@ function validateLocal(input){
  return r;
 }
 function home(){
- $('intro').innerHTML=`<h1>MagBench<span class="version">P2 · v1</span></h1>
+ $('intro').innerHTML=`<h1>MagBench<span class="version">P2 · v2</span></h1>
   <p>${t('Compare eight magnetization dynamics models across six dimensions, from physics to compute cost.','从物理一致性到计算成本，比较八个磁化动力学模型在六个维度上的实测表现。')}</p>
   <div class="actions"><a class="btn primary" href="#start">${icon('terminal',20)}${t('Test your model','测试你的模型')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>`;
  table();

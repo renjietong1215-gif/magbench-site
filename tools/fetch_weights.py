@@ -12,7 +12,7 @@ import tempfile
 from urllib.request import urlopen
 
 
-RELEASE = "https://github.com/renjietong1215-gif/magbench-site/releases/download/p2-v1/"
+RELEASE = "https://github.com/renjietong1215-gif/magbench-site/releases/download/p2-v2/"
 MANIFEST = Path(__file__).resolve().parents[1] / "docs" / "downloads" / "weights.json"
 MODELS = {
     "flare": "FLARE", "fno": "FNO", "unet": "U-Net",
