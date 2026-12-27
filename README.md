@@ -2,55 +2,91 @@
 
 [Interactive leaderboard](https://renjietong1215-gif.github.io/magbench-site/) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
 
-MagBench evaluates magnetization dynamics from an initial spin field, material parameters and a prediction time. MB9-v1 includes **nine physics checks and 235 conditions**. Each system can run independently.
+MagBench evaluates magnetization dynamics from an initial spin field, material parameters and a prediction time. Implement one Python function to test your model locally. The full suite covers **physics, spin texture, symmetry, thermal fluctuations, generalization and compute cost**.
 
-| System | Checks | Conditions | Example |
+## Run a benchmark
+
+Use Python 3.10 or newer. From the unzipped `magbench-mb9-v1` folder or the repository root, run a CPU example with NumPy.
+
+```sh
+python -m pip install -r requirements.txt
+python -m magbench examples/identity.py --dimension all --out identity-all.json
+```
+
+**The CLI defaults to physics.** Omitting `--dimension` runs the nine MB9-v1 checks over 235 conditions. Use `--system` only with physics to restrict the run to one system.
+
+| System | Physics checks | Conditions | CPU example |
 | --- | --- | ---: | --- |
 | `film` | Energy loss, precession, restart | 144 | [Uniform film](examples/uniform_film.py) |
 | `spin` | Drift and diffusion, susceptibility, relaxation | 13 | [Thermal LLG](examples/thermal_llg.py) |
 | `wall` | Edge canting, wall width, mobility | 78 | [Rigid wall](examples/rigid_wall.py) |
 
-## Run a benchmark
-
-Use Python 3.10 or newer. From the unzipped kit or cloned repository, run the following in a terminal.
-
 ```sh
-python -m pip install -r requirements.txt
-python -m magbench examples/identity.py --out identity.json
+python -m magbench examples/identity.py --out physics.json
 python -m magbench examples/thermal_llg.py --system spin --out spin.json
+python -m magbench examples/applied_field.py --dimension texture --out texture.json
 ```
 
-All five example predictors run on a CPU without trained weights. [Identity](examples/identity.py) returns the initial state. [Applied field](examples/applied_field.py) evolves independent spins under the external field alone. The three system-specific examples use the approximations in the table. The [baseline CSV](docs/downloads/baselines.csv) and [per-condition reports](docs/reports/) come from running these adapters with the included evaluator.
-
-Choose **Load results** on the [website](https://renjietong1215-gif.github.io/magbench-site/) or open [docs/index.html](docs/index.html) in a browser from the unzipped kit. The viewer checks the report against the protocol and compares it locally. It sends no files to a server. Reloading clears imported reports.
+[Identity](examples/identity.py) returns the initial state. [Applied field](examples/applied_field.py) evolves independent spins under the external field alone. These and the three examples above require no trained weights. See the [baseline CSV](docs/downloads/baselines.csv) and [individual physics reports](docs/reports/).
 
 ## Connect a model
 
-Copy `examples/identity.py` to `my_model.py` and replace the return statement with your model call. Load weights once at module scope. Only run Python files you trust.
+Copy `examples/identity.py` to `my_model.py` and replace the return statement with your inference code. Load weights once per system and reuse them across calls. Only run Python files you trust.
 
 ```python
 import numpy as np
 
 def predict(m0, *, system, params, time_ps, seed, samples):
-    # Replace this identity predictor with your inference code.
+    # Replace this identity predictor with your model.
     return np.broadcast_to(m0, (samples, *m0.shape))
 ```
 
-The evaluator passes a NumPy array shaped `(3, H, W)` and requests `(samples, 3, H, W)`. Use the supplied seed and generate independent thermal draws. See the [parameter dictionary](PROTOCOL.md#adapter) for units, coordinates and boundary conditions.
+The evaluator passes a NumPy array shaped `(3, H, W)` and requests `(samples, 3, H, W)`. Use the supplied seed and generate independent thermal draws. The [adapter contract](PROTOCOL.md#adapter) specifies units, coordinates, boundary conditions and sampling.
 
 ```sh
 python -m magbench my_model.py --system wall --name "My model" --out wall.json
+python -m magbench my_model.py --dimension all --name "My model" --out full.json
 ```
 
-Use `--system all` for all three systems. Use `--stochastic` for stochastic film models. That option requests 1,024 paths per film condition and can be substantially slower. Thermal checks always request 1,024 samples. Use a new output path for each run.
+- Choose `--dimension physics`, `texture`, `symmetry`, `thermal`, `generalization`, `cost` or `all`. Texture, symmetry, generalization and cost use `film`. Thermal uses `spin`. The full suite requires `film`, `spin` and `wall`.
+- Use `--stochastic` with `physics` or `all` for 1,024 independent film restart paths per condition. This can be slow. Thermal requests always use 1,024 samples.
+- Choose a new JSON output path for each run. Use `--force` to replace an existing report.
 
-You can also call `magbench.evaluate(predict, name="My model", system="wall")` from Python. To make the package available outside the repository, install it with `python -m pip install .`.
+For Python use, install the evaluator with `python -m pip install .`. Call `magbench.evaluate(predict, system="wall")` for physics or `from magbench.suite import evaluate` followed by `evaluate(predict, dimension="all")` for the full suite.
+
+## Run a fitted model
+
+The optional [reference adapter](examples/reference.py) supports `fno`, `unet`, `magnex`, `neuralmag` and `ad` with PyTorch 2.6 or newer. Start with one FNO film checkpoint.
+
+```sh
+python -m pip install "torch>=2.6"
+python tools/fetch_weights.py fno film
+MAGBENCH_MODEL=fno python -m magbench examples/reference.py --system film --name FNO --out fno-film.json
+```
+
+For a full evaluation, fetch all three system checkpoints for the same model.
+
+```sh
+python tools/fetch_weights.py fno all
+MAGBENCH_MODEL=fno python -m magbench examples/reference.py --dimension all --name FNO --out fno-all.json
+```
+
+The [downloader](tools/fetch_weights.py) checks each file's size and SHA-256 against the [manifest](docs/downloads/weights.json) and saves it under `weights/`. The adapter reads from that folder by default or from `MAGBENCH_WEIGHTS` if set. It uses CUDA when available and otherwise runs on CPU. **FLARE downloads contain tensors only.** The kit does not include the FLARE network. CNO-FM and DPOT-Ti appear in the comparison without downloadable weights.
 
 ## Interpret results
 
-For each condition, take the maximum error divided by its corresponding tolerance, `r`. The score is `100 / (1 + r)`. A condition passes at `r ≤ 1`. Compare mean score and pass count within each task. An unmeasured task stays blank. There is no overall rank.
+Choose **Load results** on the [website](https://renjietong1215-gif.github.io/magbench-site/) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser and leave the eight-model leaderboard unchanged. Compare raw measurements under matching settings. Local cost reports measure single-request latency on your hardware. The leaderboard also requires throughput and memory measurements on a common GPU.
 
-This is an open self-test. MagBench provides its own physical inputs, numerical kernels and scalar reference quantities. Scores measure performance on these conditions. Report any overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
+For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. The leaderboard ranks the **eight fitted models** separately on each scored measurement. First place earns 100 points and last place earns zero, with ties sharing the average. The [scoring rules](PROTOCOL.md#leaderboard-scoring) combine these relative points into six dimension scores and a weighted total. The release assigns **60% to compute cost**. Check the [active weights](docs/config.js) when comparing totals.
+
+This is an open self-test. Inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
+
+## Methods
+
+The leaderboard measures MagBench adaptations of the following methods. Training data, supervision and pretraining vary by method. The results describe these fitted models under the benchmark protocol.
+
+- [FLARE (arXiv preprint, v2)](https://arxiv.org/abs/2609.34070v2) · [NeuralMAG](https://www.nature.com/articles/s42256-024-00914-7) · [MagneX](https://doi.org/10.1109/TMAG.2026.3752386) · [Schaffer–Exl AD](https://doi.org/10.1088/2632-2153/aebff4)
+- [CNO-FM](https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html) · [DPOT-Ti](https://proceedings.mlr.press/v235/hao24d.html) · [FNO](https://openreview.net/forum?id=c8P9NQVtmnO) · [U-Net](https://doi.org/10.1007/978-3-319-24574-4_28)
 
 ## Verify and maintain
 
@@ -60,6 +96,6 @@ python tools/check_model_card.py docs/downloads/model-card.json --adapter exampl
 node tests/reports.cjs
 ```
 
-Node 18+ is only used for the viewer tests. To regenerate the published comparison and kit from the repository, run `python tools/build_examples.py` followed by `python tools/build_kit.py`. The static site uses relative URLs under `docs/` and works on GitHub Pages.
+Node 18+ is only needed for the viewer tests. Run `python tools/build_examples.py` to regenerate the physics controls and `python tools/build_kit.py` to rebuild the download. The static site uses relative URLs under `docs/` and works on GitHub Pages.
 
 The bundled Inter typeface is distributed under the [SIL Open Font License](docs/assets/Inter-OFL.txt). Publications, third-party code, data and checkpoints retain their own terms.

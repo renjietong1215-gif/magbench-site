@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "magbench-mb9"
-version = "1.0.0"
-description = "Local physics checks for magnetization dynamics"
+version = "1.1.0"
+description = "MagBench evaluation of magnetization dynamics across six dimensions"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
@@ -21,4 +21,10 @@ magbench = "magbench.__main__:main"
 packages = ["magbench", "magbench.data"]
 
 [tool.setuptools.package-data]
-magbench = ["data/film.npz", "data/wall.npz"]
+magbench = [
+    "data/film.npz",
+    "data/wall.npz",
+    "data/texture.npz",
+    "data/thermal.npz",
+    "data/generalization.npz",
+]

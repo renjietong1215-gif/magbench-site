@@ -9,6 +9,14 @@ FILES = """
 README.md CONTRIBUTING.md PROTOCOL.md requirements.txt pyproject.toml
 magbench/__init__.py magbench/__main__.py magbench/core.py
 magbench/film.py magbench/spin.py magbench/wall.py
+magbench/texture.py magbench/generalization.py magbench/thermal.py magbench/suite.py
+magbench/data/texture.npz magbench/data/generalization.npz magbench/data/thermal.npz
+examples/reference.py examples/magnex.py examples/neuralmag.py examples/ad.py
+tools/fetch_weights.py tests/test_suite.py tests/leaderboard.cjs
+docs/NOTICES.txt docs/checkpoints.js docs/methods.js docs/results.js docs/config.js
+docs/scoring.js docs/dimensions.js docs/board.js docs/downloads/weights.json
+docs/downloads/physics.csv docs/downloads/generalization.csv docs/downloads/cost.csv
+docs/downloads/texture.csv docs/downloads/symmetry.csv docs/downloads/thermal.csv docs/downloads/all.csv
 magbench/data/film.npz magbench/data/wall.npz
 docs/metrics.js docs/interpret.js docs/film-inputs.js docs/explain.js
 docs/.nojekyll docs/app.js docs/field.js docs/index.html docs/validate.js docs/style.css

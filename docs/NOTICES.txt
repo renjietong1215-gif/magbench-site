@@ -1,0 +1,74 @@
+MagBench reference weights and third-party notices
+==================================================
+
+MagBench trained separate models for film, spin and wall on simulations it
+generated. The six sets of downloadable tensors represent MagBench adaptations.
+They contain no upstream pretrained checkpoints. Results describe these runs.
+
+* FLARE. MagBench initialized a new velocity network and adapted the physical
+  conditioning. The public implementation and its pretrained weights remain
+  upstream. We found no general redistribution license for that package.
+  Preprint https://arxiv.org/abs/2609.34070v2
+
+* NeuralMAG. MagBench trained a real-space demagnetizing network from scratch
+  using the MIT-licensed implementation credited below.
+  https://doi.org/10.1038/s42256-024-00914-7
+
+* MagneX. MagBench independently implemented the spectral demagnetizing
+  operator described in the paper.
+  https://doi.org/10.1109/TMAG.2026.3752386
+
+* Schaffer–Exl AD. MagBench generated initial parameters using the MIT-licensed
+  code credited below and trained its own latent dynamics model.
+  https://doi.org/10.1088/2632-2153/aebff4
+
+* FNO and U-Net. MagBench implemented and trained both predictors from scratch.
+  https://openreview.net/forum?id=c8P9NQVtmnO
+  https://doi.org/10.1007/978-3-319-24574-4_28
+
+Upstream initializations for the two fine-tuned models
+------------------------------------------------------
+
+MagBench fine-tuned two public micromagnetic checkpoints separately for
+each system. We could not verify permission to redistribute the external
+starting checkpoints. The digests below identify those initial files.
+
+CNO-FM
+https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html
+SHA-256 2413bbb8eec1b541b18e2e59d5a689268f0bfe0723d11386c9f0eec28248594b
+The CNO code has an MIT license with a separate NVIDIA license for specific
+components. Neither establishes a license for this adapted checkpoint.
+
+DPOT-Ti
+https://proceedings.mlr.press/v235/hao24d.html
+SHA-256 3cf4af02e63e2a804343b4a4acaa73db57bf0608ba23ba0cca0c2aaefd823546
+We found no general redistribution license at the code revision used.
+
+Third-party code notices
+-------------------------
+
+The following terms apply to the respective NeuralMAG and Schaffer–Exl
+software identified above. Each copyright holder supplied the same terms.
+
+MIT License
+
+Copyright (c) 2024 Caiyq
+Copyright (c) 2026 Sebastian Schaffer, Lukas Exl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -3,8 +3,8 @@ const $ = id => document.getElementById(id);
 const repo = 'https://github.com/renjietong1215-gif/magbench-site';
 const kit = (location.protocol==='file:'?'https://renjietong1215-gif.github.io/magbench-site/':'')+'downloads/magbench-mb9-v1.zip';
 const imported = [];
-let zh = false, filter='all', mode='score', page='', timer;
-try {zh=localStorage.getItem('mb-language')==='zh'} catch {}
+let zh = (navigator.language||'').startsWith('zh'), page='', timer;
+try {if(localStorage.getItem('mb-language'))zh=localStorage.getItem('mb-language')==='zh'} catch {}
 const t = (en,cn) => zh?cn:en;
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const symbols = {
@@ -47,56 +47,18 @@ function task(n) {
   ];
   return {...q,name:t(q.name,cn[n-1]), description:descriptions[n-1]};
 }
-const label = key => ({home:t('Leaderboard','排行榜'),start:t('Get started','快速接入'),tasks:t('Tasks','评测任务'),protocol:t('Protocol','评分规则'),resources:t('Resources','资源')})[key];
+const label = key => ({home:t('Leaderboard','模型排行榜'),weights:t('Weights','参考权重'),start:t('Get started','快速接入'),tasks:t('Tasks','评测任务'),protocol:t('Protocol','评分规则'),resources:t('Resources','资源')})[key];
 function chrome() {
   document.documentElement.lang=zh?'zh-CN':'en';
-  $('nav').innerHTML=['home','tasks','start','protocol','resources'].map(k=>`<a href="#${k}" ${k===page?'aria-current="page"':''}>${label(k)}</a>`).join('');
+  $('nav').innerHTML=['home','tasks','weights','start','protocol','resources'].map(k=>`<a href="#${k}" ${k===page?'aria-current="page"':''}>${label(k)}</a>`).join('');
   $('tools').innerHTML=`<button id="language">${icon('globe',17)} ${zh?'EN':'中文'}</button><a href="${repo}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github',20)}<span>GitHub</span></a><button id="menu" aria-label="${t('Navigation','导航')}" aria-expanded="false">${icon('menu',22)}</button>`;
   $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',String($('nav').classList.toggle('open')))};
   $('language').onclick=()=>{zh=!zh;try{localStorage.setItem('mb-language',zh?'zh':'en')}catch{} render(false)};
-  $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench <small>MB9-v1</small></span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
+  $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench <small>P2 · v1</small></span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
 }
 const systemBadge = k => `<span class="system ${k}">${icon(k,17)}${sys(k)}</span>`;
-function home() {
-  $('intro').innerHTML=`<h1>MagBench<span class="version">MB9-v1</span></h1>
-    <p>${t('A physics benchmark for machine learning models of magnetization dynamics.','用九项物理检验评估模型对磁化动力学的预测。')}</p>
-    <div class="actions"><a class="btn primary" href="#start">${icon('terminal',20)}${t('Test your model','测试你的模型')}</a><a class="btn" href="#protocol">${icon('book',18)}${t('Read protocol','评测协议')}</a></div>`;
-  $('board-top').innerHTML=`<div class="section-head"><h2>${label('home')}<button data-help="score" class="question" aria-label="${t('Explain scores','分数说明')}">${icon('info',19)}</button></h2>
-  <div class="actions"><button class="btn small" data-import>${icon('import',16)}${t('Load results','导入结果')}</button>
-  <button class="btn small" id="export">${icon('download',16)}${t('Export CSV','导出 CSV')}</button></div></div>
-  <div class="line"><div class="filters">${systems.map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${icon(k,17)}${sys(k)}</button>`).join('')}</div>
-  <label class="metric"><select id="mode" aria-label="${t('Metric','指标')}"><option value="score">${t('Mean score','平均分')}</option><option value="pass">${t('Pass count','通过数')}</option></select>${icon('down',15)}</label></div>`;
-  $('mode').value=mode;
-  $('mode').onchange=e=>{mode=e.target.value;table()};
-  $('export').onclick=exportResults;
-  $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${t('Select a task to compare all baselines and inspect individual conditions. Scores range from 0 to 100. Higher is better.','点击任务比较全部基线，并查看逐条件误差。分数为 0 到 100，越高越好。')} <a href="#protocol">${t('How scoring works','评分方法')}</a></p></div>
-    <div class="bottom-link"><div><h2>${t('Run your own model','测试自己的模型')}</h2><p>${t('One Python function connects your model to all 235 conditions. Results stay on your device.','实现一个 Python 函数即可测完 235 个条件。结果只留在本机。')}</p></div><a href="#start" class="btn primary">${icon('terminal')}${label('start')}</a></div>`;
-  table();
-}
 const number = x => x.toFixed(2);
-
-function cell(r,g) {
-  const v=get(r,g);
-  if(!v) return `<td class="missing"><button data-help="missing" aria-label="${t('Unmeasured','缺测')}">—</button></td>`;
-  const fill=mode==='score'?v.score:v.passed*100/v.count;
-  return `<td data-select-model="${reports().indexOf(r)}"><button class="score" data-case="${g}" data-column="${reports().indexOf(r)}" aria-label="${esc(r.model)} G${g} ${mode==='score'?number(v.score):v.passed+'/'+v.count}"><span class="meter"><i style="width:${fill}%"></i></span><b>${mode==='score'?number(v.score):v.passed+' / '+v.count}</b></button></td>`;
-}
 const reports=()=>[...window.baselines,...imported];
-function table() {
-  const tasks=window.baselines[0].results.filter(r=>filter==='all'||r.system===filter);
-  const th=(s,cn='',key='')=>`<th class="${cn}">${key?`<button class="help" data-help="${key}">${s}${icon('info',14)}</button>`:s}</th>`;
-  $('score-table').innerHTML=`${imported.length?`<div class="locals">${t('Local results','本地结果')} ${imported.map((r,k)=>`<button data-remove="${k}" title="${t('Remove','移除')}">${esc(r.model)} ${icon('close',16)}</button>`).join('')}</div>`:''}
-    <div class="scroll" tabindex="0"><table class="main-table">
-    <thead><tr>${th(t('Task','任务'),'','task')}${th(t('System','物理体系'),'','system')}${th(t('Conditions','条件数'),'cases','count')}
-    ${imported.map(r=>th(esc(r.model),'local-col')).join('')}${th(t('Physics baseline','物理基线'),'special','physics')}${th(t('Applied field','仅外场'),'','field')}${th(t('Identity','恒等预测'),'','identity')}<th></th></tr></thead>
-    <tbody>${tasks.map(({gate:g,system:k,count})=>{
-      const q=task(g), model=window.baselines.find((r,i)=>i>=2&&get(r,g));
-      return `<tr data-gate="${g}"><td><button class="task-name" data-case="${g}"><span>G${g}</span>${q.name}</button></td>
-        <td>${systemBadge(k)}</td><td class="cases">${count}</td>${imported.map(r=>cell(r,g)).join('')}
-        <td class="special"><button class="physics" data-case="${g}" data-column="${reports().indexOf(model)}"><span>${model.model}</span><b>${mode==='score'?number(get(model,g).score):get(model,g).passed+' / '+count}</b></button></td>
-        ${cell(window.baselines[1],g)}${cell(window.baselines[0],g)}<td>${icon('more',16)}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
-}
 function showDetails(g, selected=-1) {
   const q=task(g), open=$('details');
   const rows=reports().filter(r=>get(r,g)).sort((a,b)=>get(b,g).score-get(a,g).score);
@@ -124,7 +86,11 @@ function start(){
   <h2>${t('Connect your predictor','对接预测函数')}</h2><p>${t('Save the following as','将下面的代码保存为')} <code>my_model.py</code>${t('. Replace the return statement with your inference call. Load the weights once, outside the function.','。把返回语句替换为你的推理调用。权重在函数外加载一次即可。')}</p>
   ${snippet('import numpy as np\n\ndef predict(m0, *, system, params, time_ps, seed, samples):\n    # Replace the identity baseline with your model.\n    return np.broadcast_to(m0, (samples, *m0.shape))')}
   <p>${t('Use the supplied seed and draw independent thermal samples. Return a real array. For PyTorch, convert the output with','使用传入的种子，独立生成热样本。返回实数数组。PyTorch 输出可用')} <code>.detach().cpu().numpy()</code>${t('.',' 转换。')} <a href="${repo}/blob/main/PROTOCOL.md">${t('Parameter dictionary','参数字典')}</a></p>
-  <h2>${t('Choose a system','选择要评测的体系')}</h2>
+  <h2>${t('Evaluate all six dimensions','一次跑完六个维度')}</h2>
+  ${snippet('python -m magbench my_model.py --dimension all --out six.json')}
+  <p>${t('To run a single dimension, replace all with one of the options below. The local cost test records single-request latency at 0.5 and 5 ns and field error at 0.5 ns. The public H200 batch and memory measurements require a separate setup.','将 all 替换成下方任一参数即可单独评测。本机成本测试记录 0.5 和 5 ns 的单条延迟、0.5 ns 场误差。公开榜单的 H200 批量吞吐和显存另行测量。')}</p>
+  <div class="metric-links">${dims.map(d=>`<a class="local-item" href="#rank-${d}">${dimTitle(d)} · ${d}</a>`).join('')}</div>
+  <h2>${t('Run physics checks by system','按体系单独跑物理检验')}</h2>
   <div class="filters pick">${systems.map(k=>`<button data-system="${k}" aria-pressed="${k==='all'}">${sys(k)}</button>`).join('')}</div>
   <div id="command"></div><p>${t('For stochastic thin-film models, add','随机薄膜模型请加')} <code>--stochastic</code>${t(' to run the full 1,024-draw restart check. It makes 147,792 film calls. Each thermal input always requests 1,024 draws.','，对每个条件做 1,024 次重启采样，总计调用薄膜模型 147,792 次。热自旋每个输入固定抽样 1,024 次。')}</p>
   <h2>${t('Compare locally','在本地比较结果')}</h2><p>${t('Load one or more result JSON files to add them to the table. Each file is checked in your browser. Refreshing clears local results.','选择一个或多个结果 JSON 文件加入表格。浏览器在本地核对文件，刷新页面即可清空。')}</p>
@@ -141,16 +107,9 @@ function start(){
 function command(k){
   $('command').innerHTML=snippet('python -m magbench my_model.py --system '+k+' --out result.json');
 }
-function tasks(){
-  return lead(t('Physics tasks','物理任务'),t('Select a check for the scores, tolerance limits and per-condition errors.','选择一项检验，查看分数、容差与逐条件误差。'))+
-  systems.slice(1).map((k,i)=>`<div class="task-group"><h2>${systemBadge(k)} <small>${i===1?'1 × 1':'32 × 128'}</small></h2><div>${[1,2,3].map(j=>{
-    const g=3*i+j,q=task(g);
-    return `<button data-case="${g}"><b>G${g} · ${q.name}</b><p>${q.description}</p></button>`;
-  }).join('')}</div></div>`).join('');
-}
 function protocol(){
-  return lead(t('Evaluation protocol','评分规则'),t('MB9-v1 measures nine observables across 235 conditions. Each test answers a different physical question.','MB9-v1 在 235 个条件下检验九个物理量，每项回答一个独立的物理问题。'))+`
-  <article><h2>${t('One condition, one score','每个条件单独计分')}</h2>
+  return lead(t('Evaluation protocol','评分规则'),t('We report the original measurements and a weighted score across six dimensions. The physics dimension uses MB9-v1, with nine checks over 235 conditions.','公开八个模型的实测值和六维加权综合分。物理一致性维度采用 MB9-v1，在 235 个条件下检验九个物理量。'))+`
+  <article><h2>${t('Overall score','综合分')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
   <p>${t('At the tolerance boundary a condition scores 50. Missing a required domain-wall feature scores zero. Invalid shapes, nonfinite values and zero vectors stop the run.','误差恰好等于容差时得 50 分。缺失必需的畴壁特征记零分。形状不符、非有限值或零向量都会中止评测。')}</p>
@@ -167,14 +126,17 @@ function protocol(){
 function resources(){
   return lead(t('Code and data','代码与数据'),t('Download the evaluator, inspect a baseline or open its report in your browser.','下载评测程序、检查基线代码，或在本地打开结果报告。'))+`
   <div class="actions">${download(kit,t('Evaluation kit · ZIP','评测包 · ZIP'))}<a class="btn" download href="downloads/baselines.csv">${icon('download')}${t('All baselines · CSV','全部基线 · CSV')}</a></div>
-  <article><h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
+  <article><h2>${t('Measured results','八个模型的实测结果')}</h2>
+  <div class="actions"><a class="btn" href="downloads/all.csv" download>${icon('download')}${t('Raw metrics · CSV','全量原始指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
+  ${dims.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/${d}.csv">CSV</a></div>`).join('')}
+  <h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
   ${window.baselines.map(r=>`<div class="resource"><b>${r.model}</b><span>${sys(r.systems.length===3?'all':r.systems[0])}</span><a href="${repo}/blob/main/examples/${r.file}.py">Python</a><a href="reports/${r.file}.json" download>JSON</a><button data-preview="${r.results[0].gate}" data-index="${window.baselines.indexOf(r)}">${t('Inspect','查看')}</button></div>`).join('')}
   <h2>${t('Contribute a model','贡献模型')}</h2><p>${t('Reproduce the run locally, then open a pull request with the adapter, environment and per-condition JSON. Include the checkpoint version, license, download link and SHA-256 digest for a learned model. Only share files you have permission to distribute.','本地复跑后，通过拉取请求提供适配器、环境与逐条件 JSON。学习模型请附权重版本、许可、下载链接和 SHA-256 校验值。仅分享有权再分发的文件。')}</p>
   <div class="actions"><a class="btn" href="${repo}/blob/main/CONTRIBUTING.md">${icon('github')}${t('Submission guide','提交指南')}</a><a class="btn" download href="downloads/model-card.json">${icon('file')}${t('Model card template','模型卡模板')}</a></div>
   <h2>${t('Physical references','物理依据')}</h2>
   <ul><li><a href="https://doi.org/10.1140/epjb/e2019-90599-6">Abert · Micromagnetics and spintronics</a></li><li><a href="https://doi.org/10.1103/PhysRev.130.1677">Brown · Thermal fluctuations of a single-domain particle</a></li><li><a href="https://doi.org/10.1103/PhysRevB.88.184422">Rohart & Thiaville · Interfacial DMI and edge canting</a></li><li><a href="https://doi.org/10.1209/0295-5075/100/57002">Thiaville et al. · Domain-wall dynamics</a></li></ul>
   <h2>${t('Model literature','模型文献')}</h2>
-  <p>${t('Published methods and preprints are starting points for adapters. The table reports runs of the included examples only.','以下公开论文与预印本可供编写适配器时参考。上表只列出随评测包提供的示例实测结果。')}</p>
+  <p>${t('Published methods and preprints are starting points for adapters. All leaderboard scores come from measurements of the MagBench adaptations.','以下公开论文与预印本可供编写适配器时参考。榜单上的数值均来自 MagBench 适配模型的独立实测。')}</p>
   <ul class="papers">${[['FLARE · arXiv v2 '+t('(preprint)','（预印本）'),'https://arxiv.org/abs/2609.34070v2'],['NeuralMAG · 2024','https://www.nature.com/articles/s42256-024-00914-7'],['MagneX · 2026','https://doi.org/10.1109/TMAG.2026.3752386'],['Schaffer–Exl AD · 2026','https://doi.org/10.1088/2632-2153/aebff4'],['CNO-FM · 2024','https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html'],['DPOT · 2024','https://proceedings.mlr.press/v235/hao24d.html'],['FNO · 2021','https://openreview.net/forum?id=c8P9NQVtmnO'],['U-Net · 2015','https://doi.org/10.1007/978-3-319-24574-4_28']].map(([n,u])=>`<li><a href="${u}">${n}</a></li>`).join('')}</ul></article>`;
 }
 
@@ -189,9 +151,9 @@ $('importer').onchange=async function(){
     if(files.length+imported.length>8||files.some(f=>f.size>2e6))throw Error(t('Use up to 8 local reports, each under 2 MB.','最多同时比较 8 份报告，每份不超过 2 MB。'));
     const fresh=[];
     for(const f of files){
-      const r=validReport(JSON.parse(await f.text()),window.baselines[0],t);
+      const r=validateLocal(JSON.parse(await f.text()));
       const name=r.model;
-      for(let i=2;[...reports(),...fresh].some(v=>v.model===r.model);i++)r.model=name+' ('+i+')';
+      for(let i=2;names.includes(r.model)||[...reports(),...fresh].some(v=>v.model===r.model);i++)r.model=name+' ('+i+')';
       fresh.push(r);
     }
     loadReports(fresh);
@@ -200,16 +162,10 @@ $('importer').onchange=async function(){
   }catch(e){notice(e instanceof SyntaxError||e instanceof TypeError?t('Choose a JSON report from the Python evaluator.','请选择评测器生成的 JSON 报告。'):e.message)}
 };
 function loadReports(fresh){
-  imported.push(...fresh);filter='all';
-  if(page==='home'){home();$('leaderboard').scrollIntoView()}else location.hash='leaderboard';
-}
-function exportResults(){
-  const rows=[['protocol','model','source','system','gate','mean_score','passed','conditions','film_sampling']];
-  for(const r of reports())for(const q of r.results)if(filter==='all'||filter===q.system)
-    rows.push(['MB9-v1',r.model,imported.includes(r)?'local':'baseline',q.system,'G'+q.gate,q.score,q.passed,q.count,q.system==='film'?r.film_sampling:'']);
-  const csv=rows.map(a=>a.map(x=>'"'+(/^\s*[=+@-]/.test(x)?"'":'')+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='magbench-'+filter+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  imported.push(...fresh);
+  const d=dims.find(d=>groupKeys(d).some(k=>k in fresh[0].values))||'physics';
+  if(location.hash==='#rank-'+d){table();$('leaderboard').scrollIntoView()}
+  else location.hash='rank-'+d;
 }
 const dialog=$('details');
 document.addEventListener('click',async e=>{
@@ -222,13 +178,13 @@ document.addEventListener('click',async e=>{
   if(d.import!==undefined)$('importer').click();
   if(d.demo!==undefined){
     if(imported.length>=8){notice(t('Remove a local result to try the example.','请先移除一个本地结果。'));return}
-    const r=validReport(window.baselines.find(v=>v.file==='thermal_llg'),window.baselines[0],t);
+    const r=validateLocal(window.baselines.find(v=>v.file==='thermal_llg'));
     r.model=t('Thermal LLG demo','热自旋示例')+' · '+(imported.length+1);
-    loadReports([r]);filter='spin';
+    loadReports([r]);
     notice(t('Example loaded locally.','已在本机载入示例。'));
   }
   if(d.remove!==undefined){imported.splice(+d.remove,1);table()}
-  if(d.filter){filter=d.filter;document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',el===b));table()}
+
   if(d.system){command(d.system);document.querySelectorAll('[data-system]').forEach(el=>el.setAttribute('aria-pressed',el===b))}
   if(d.gate||d.case){
     const g=+(d.gate||d.case);
@@ -249,7 +205,9 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){
 }});
 function render(scroll=true){
   const route=location.hash.slice(1);
-  const pages={tasks,start,protocol,resources};
+  const pages={tasks:dimensionTasks,weights:weightPage,start,protocol,resources};
+  const next=route.startsWith('rank-')?route.slice(5):'overview';
+  if(scroll){view=['overview','controls',...dims].includes(next)?next:'overview';passMode=false;sortKey=groupKeys(view)[0]}
   page=Object.hasOwn(pages,route)?route:'home';
   if(dialog.open)dialog.close();
   document.title='MagBench · '+(page==='home'?t('Magnetization dynamics benchmark','磁化动力学基准'):label(page));
@@ -258,7 +216,7 @@ function render(scroll=true){
   if(page==='home')home();
   else {$('page').innerHTML=pages[page]();if(page==='start')command('all')}
   if(scroll) {
-    if(route==='leaderboard')$('leaderboard').scrollIntoView();
+    if(route==='leaderboard'||route.startsWith('rank-'))$('leaderboard').scrollIntoView();
     else window.scrollTo(0,0);
   }
 }
