@@ -16,7 +16,7 @@ examples/magnex.py examples/neuralmag.py examples/ad.py
 tools/fetch_weights.py tests/test_suite.py tests/test_pulse.py tests/test_pulse_cuda.py tests/test_check_pulse.py
 tools/check_pulse.py tools/pulse_cuda.py magbench/pulse.py magbench/pulse_accuracy.py magbench/data/pulse.npz
 docs/speed.js docs/downloads/speed.csv docs/downloads/pulse.npz tests/leaderboard.cjs
-docs/summary.js docs/downloads/summary.csv tests/summary.cjs
+docs/summary.js docs/downloads/summary.csv docs/downloads/ad-local.csv tests/summary.cjs
 docs/NOTICES.txt docs/checkpoints.js docs/methods.js docs/results.js docs/config.js
 docs/scoring.js docs/dimensions.js docs/board.js docs/downloads/weights.json
 docs/downloads/physics.csv docs/downloads/generalization.csv docs/downloads/cost.csv
