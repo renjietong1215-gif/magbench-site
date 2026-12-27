@@ -1,0 +1,27 @@
+{
+  "protocol": "MB9-v1",
+  "model": "Rigid wall",
+  "systems": ["wall"],
+  "film_sampling": "point",
+  "adapter": "examples/rigid_wall.py",
+  "adapter_sha256": "3e49643a172384125b7730424f651978585f1307286b54578989b83d80803ee7",
+  "code_url": "https://github.com/renjietong1215-gif/magbench-site/blob/main/examples/rigid_wall.py",
+  "code_version": "sha256:3e49643a172384125b7730424f651978585f1307286b54578989b83d80803ee7",
+  "weights": [],
+  "training_data": "No training. This analytical model uses only the supplied initial field and physical parameters.",
+  "method": "Estimate the wall center from the initial state, apply steady low-field translation and add local DMI edge tilts.",
+  "limitations": "Assumes instantaneous relaxation at positive times and omits nonlocal demagnetization, pinning and noise.",
+  "environment": "Python 3.12.16, NumPy 2.3.5, macOS arm64, CPU, float64",
+  "command": "python -m magbench examples/rigid_wall.py --system wall --name \"Rigid wall\" --out runs/rigid_wall.json",
+  "result_url": "https://github.com/renjietong1215-gif/magbench-site/blob/main/docs/reports/rigid_wall.json",
+  "sources": [
+    {
+      "citation": "Rohart and Thiaville (2013). Local wall profile and DMI boundary conditions.",
+      "url": "https://doi.org/10.1103/PhysRevB.88.184422"
+    },
+    {
+      "citation": "Thiaville et al. (2012). Low-field domain wall dynamics.",
+      "url": "https://doi.org/10.1209/0295-5075/100/57002"
+    }
+  ]
+}

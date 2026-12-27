@@ -1,0 +1,2389 @@
+{
+  "protocol": "MB9-v1",
+  "model": "Uniform film",
+  "systems": [
+    "film"
+  ],
+  "film_sampling": "point",
+  "results": [
+    {
+      "gate": 1,
+      "name": "Energy loss",
+      "system": "film",
+      "count": 48,
+      "score": 5.713531497426955,
+      "passed": 0
+    },
+    {
+      "gate": 2,
+      "name": "Precession",
+      "system": "film",
+      "count": 48,
+      "score": 7.887293147038783,
+      "passed": 0
+    },
+    {
+      "gate": 3,
+      "name": "Restart",
+      "system": "film",
+      "count": 48,
+      "score": 8.260213472828875,
+      "passed": 0
+    }
+  ],
+  "cases": [
+    {
+      "gate": 1,
+      "case": "C.01.p-1",
+      "score": 8.995332327080996,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0116876660459102,
+        "rise": 4.658559418967839e-05
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.01.p-1",
+      "score": 12.425999757568281,
+      "passed": false,
+      "errors": {
+        "projection": 0.7047642197891818,
+        "drift": 0.00017738482529619168
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.01.p-1",
+      "score": 9.13693358205896,
+      "passed": false,
+      "errors": {
+        "mid": 0.9668040924435707,
+        "direct": 0.9944590885096968,
+        "restarted": 0.9944590885103656,
+        "closure": 1.2069816202518733e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.01.p+1",
+      "score": 9.004209470224344,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0105916663832173,
+        "rise": 4.658559418967839e-05
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.01.p+1",
+      "score": 7.300282630668812,
+      "passed": false,
+      "errors": {
+        "projection": 1.2698099794095035,
+        "drift": 0.00017738253372899526
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.01.p+1",
+      "score": 9.135578097254971,
+      "passed": false,
+      "errors": {
+        "mid": 0.9748334717347669,
+        "direct": 0.9946214780873156,
+        "restarted": 0.9946214780873875,
+        "closure": 1.3395285593488586e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.02.p-1",
+      "score": 4.168258816982734,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.2990832717145606,
+        "rise": 0.0006645701018783388
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.02.p-1",
+      "score": 9.672911852967095,
+      "passed": false,
+      "errors": {
+        "projection": 0.9338148586490606,
+        "drift": 0.009065489836930576
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.02.p-1",
+      "score": 1.6098525241968502,
+      "passed": false,
+      "errors": {
+        "mid": 6.111749119683473,
+        "direct": 0.14926538278215776,
+        "restarted": 0.14926538161973307,
+        "closure": 1.366377539707485e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.02.p+1",
+      "score": 4.90517672628306,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.9386625310394445,
+        "rise": 0.0006645701019035721
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.02.p+1",
+      "score": 5.487362984591071,
+      "passed": false,
+      "errors": {
+        "projection": 1.7223689644881803,
+        "drift": 0.009065489837811306
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.02.p+1",
+      "score": 1.7428097203536839,
+      "passed": false,
+      "errors": {
+        "mid": 5.637861043126734,
+        "direct": 0.15624503193826972,
+        "restarted": 0.15624503167807824,
+        "closure": 3.083732184534965e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.03.p-1",
+      "score": 0.6509165059320227,
+      "passed": false,
+      "errors": {
+        "loss_profile": 15.262953480003368,
+        "rise": 0.0012383119101805652
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.03.p-1",
+      "score": 1.831039379219735,
+      "passed": false,
+      "errors": {
+        "projection": 5.361378992439433,
+        "drift": 0.012540329664060167
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.03.p-1",
+      "score": 2.1551671473913587,
+      "passed": false,
+      "errors": {
+        "mid": 4.540011338380007,
+        "direct": 1.2051821308941786,
+        "restarted": 1.2051821297252874,
+        "closure": 5.300650602277223e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.03.p+1",
+      "score": 0.6797390591920888,
+      "passed": false,
+      "errors": {
+        "loss_profile": 14.611527702829978,
+        "rise": 0.0012383119102229827
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.03.p+1",
+      "score": 4.5581258900404915,
+      "passed": false,
+      "errors": {
+        "projection": 2.093884118437801,
+        "drift": 0.012540329661500937
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.03.p+1",
+      "score": 2.288500358786395,
+      "passed": false,
+      "errors": {
+        "mid": 4.269673774184183,
+        "direct": 1.1160672011299297,
+        "restarted": 1.1160672023304148,
+        "closure": 5.67318879548013e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.04.p-1",
+      "score": 6.382208542301471,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.4668557261518014,
+        "rise": 0.00013935813977970953
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.04.p-1",
+      "score": 8.971347116863747,
+      "passed": false,
+      "errors": {
+        "projection": 1.0146598018933701,
+        "drift": 0.0001400231440247448
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.04.p-1",
+      "score": 12.781470251153292,
+      "passed": false,
+      "errors": {
+        "mid": 0.6823826057176547,
+        "direct": 0.5314988448543264,
+        "restarted": 0.5314988451195938,
+        "closure": 5.662042337301861e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.04.p+1",
+      "score": 6.378547635707244,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.4677550080554058,
+        "rise": 0.00013935813977970953
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.04.p+1",
+      "score": 9.214113101601358,
+      "passed": false,
+      "errors": {
+        "projection": 0.9852916487710641,
+        "drift": 0.0001400232876802264
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.04.p+1",
+      "score": 12.620071928837882,
+      "passed": false,
+      "errors": {
+        "mid": 0.6923885106509728,
+        "direct": 0.5192018396000526,
+        "restarted": 0.5192018396388234,
+        "closure": 8.063826473110723e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.05.p-1",
+      "score": 5.126645796395118,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.8505931162694447,
+        "rise": 0.00035025289435099485
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.05.p-1",
+      "score": 9.408824515957258,
+      "passed": false,
+      "errors": {
+        "projection": 0.962832023600835,
+        "drift": 0.0003702134020925722
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.05.p-1",
+      "score": 15.331408195562176,
+      "passed": false,
+      "errors": {
+        "mid": 0.49377063275901706,
+        "direct": 0.5522558053084228,
+        "restarted": 0.5522558053665675,
+        "closure": 1.2986141085323758e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.05.p+1",
+      "score": 5.126870072276696,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.8505077872120306,
+        "rise": 0.00035025289435099485
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.05.p+1",
+      "score": 8.798648471920627,
+      "passed": false,
+      "errors": {
+        "projection": 1.0365381890086052,
+        "drift": 0.0003702138279068831
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.05.p+1",
+      "score": 15.35465013305308,
+      "passed": false,
+      "errors": {
+        "mid": 0.4513431803349747,
+        "direct": 0.5512685025934633,
+        "restarted": 0.5512685025750903,
+        "closure": 4.0944167492822723e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.06.p-1",
+      "score": 0.3826057494595015,
+      "passed": false,
+      "errors": {
+        "loss_profile": 26.03656489513494,
+        "rise": 0.0009655286235549058
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.06.p-1",
+      "score": 4.090805360386642,
+      "passed": false,
+      "errors": {
+        "projection": 2.3445064282048493,
+        "drift": 0.012439891000364637
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.06.p-1",
+      "score": 0.26343306001074596,
+      "passed": false,
+      "errors": {
+        "mid": 34.60296540758282,
+        "direct": 37.86030763789511,
+        "restarted": 37.86030763049241,
+        "closure": 1.9044590308035252e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.06.p+1",
+      "score": 0.38965436262440284,
+      "passed": false,
+      "errors": {
+        "loss_profile": 25.56377014913404,
+        "rise": 0.0009655286235865611
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.06.p+1",
+      "score": 4.556904645325744,
+      "passed": false,
+      "errors": {
+        "projection": 2.0944720766227847,
+        "drift": 0.012439891003606193
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.06.p+1",
+      "score": 0.18484212144474493,
+      "passed": false,
+      "errors": {
+        "mid": 54.000223054350265,
+        "direct": 34.33860932009724,
+        "restarted": 34.33860929686051,
+        "closure": 6.575954258372611e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.07.p-1",
+      "score": 0.5807937113199926,
+      "passed": false,
+      "errors": {
+        "loss_profile": 17.11781728192719,
+        "rise": 0.0002281259329289173
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.07.p-1",
+      "score": 8.181230767789067,
+      "passed": false,
+      "errors": {
+        "projection": 0.5760585270995566,
+        "drift": 0.011223099780257689
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.07.p-1",
+      "score": 1.459088394144822,
+      "passed": false,
+      "errors": {
+        "mid": 6.7535943676401065,
+        "direct": 2.4913081588727577,
+        "restarted": 2.491308161298862,
+        "closure": 6.948970768967446e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.07.p+1",
+      "score": 0.23896435106069186,
+      "passed": false,
+      "errors": {
+        "loss_profile": 41.74724606667466,
+        "rise": 0.000228125932946327
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.07.p+1",
+      "score": 6.625221655093628,
+      "passed": false,
+      "errors": {
+        "projection": 1.409383462259223,
+        "drift": 0.011223099773277997
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.07.p+1",
+      "score": 0.9007767578547744,
+      "passed": false,
+      "errors": {
+        "mid": 6.32106950266529,
+        "direct": 11.001529777272768,
+        "restarted": 11.001529768270471,
+        "closure": 7.500862246255318e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.08.p-1",
+      "score": 3.984596175566558,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.4096646082530886,
+        "rise": 0.00038873264937971594
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.08.p-1",
+      "score": 6.602394497346845,
+      "passed": false,
+      "errors": {
+        "projection": 1.4146020135601522,
+        "drift": 0.00039084797642482613
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.08.p-1",
+      "score": 1.4511647113311936,
+      "passed": false,
+      "errors": {
+        "mid": 6.7910165206723665,
+        "direct": 1.9044039046821135,
+        "restarted": 1.904403914451992,
+        "closure": 3.363815350100612e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.08.p+1",
+      "score": 3.9338601216006426,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.4420324289342332,
+        "rise": 0.00038873264937971594
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.08.p+1",
+      "score": 14.402963870461202,
+      "passed": false,
+      "errors": {
+        "projection": 0.5943015402898312,
+        "drift": 0.00039084828638423844
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.08.p+1",
+      "score": 7.942993395791515,
+      "passed": false,
+      "errors": {
+        "mid": 1.1589712091789428,
+        "direct": 0.31217976216111876,
+        "restarted": 0.31217976498852007,
+        "closure": 2.1547362680388678e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.09.p-1",
+      "score": 8.37708727607727,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0937323404230652,
+        "rise": 0.00065658199262493
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.09.p-1",
+      "score": 6.150492771193665,
+      "passed": false,
+      "errors": {
+        "projection": 1.5258859854019853,
+        "drift": 0.0013439604532417583
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.09.p-1",
+      "score": 9.282328512468492,
+      "passed": false,
+      "errors": {
+        "mid": 0.9773158897110241,
+        "direct": 0.9687082941155067,
+        "restarted": 0.9687082941071222,
+        "closure": 2.6794087526407837e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.09.p+1",
+      "score": 8.336498159268697,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.09954443807821,
+        "rise": 0.0006565819926249335
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.09.p+1",
+      "score": 11.424307984475439,
+      "passed": false,
+      "errors": {
+        "projection": 0.7753265417554447,
+        "drift": 0.001343971769153858
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.09.p+1",
+      "score": 9.387456835318718,
+      "passed": false,
+      "errors": {
+        "mid": 0.9630206233591667,
+        "direct": 0.9652512363478449,
+        "restarted": 0.9652512363494119,
+        "closure": 4.5092329605104793e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.10.p-1",
+      "score": 0.34494021346251863,
+      "passed": false,
+      "errors": {
+        "loss_profile": 28.890531140511992,
+        "rise": 0.0001309034455831276
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.10.p-1",
+      "score": 13.585845067517132,
+      "passed": false,
+      "errors": {
+        "projection": 0.6360602119561445,
+        "drift": 0.0003313949094095603
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.10.p-1",
+      "score": 0.14140890390537358,
+      "passed": false,
+      "errors": {
+        "mid": 24.710457401281353,
+        "direct": 70.61690476965617,
+        "restarted": 70.6169048328929,
+        "closure": 8.829859099065641e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.10.p+1",
+      "score": 0.3588298958650562,
+      "passed": false,
+      "errors": {
+        "loss_profile": 27.768358002591466,
+        "rise": 0.00013090344559469821
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.10.p+1",
+      "score": 6.8377772425792225,
+      "passed": false,
+      "errors": {
+        "projection": 1.3624635528822786,
+        "drift": 0.0003313949000957432
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.10.p+1",
+      "score": 0.19157402692488792,
+      "passed": false,
+      "errors": {
+        "mid": 30.829638559864556,
+        "direct": 52.09914286147353,
+        "restarted": 52.09914275836138,
+        "closure": 1.9418508184838514e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.11.p-1",
+      "score": 0.2353020833824024,
+      "passed": false,
+      "errors": {
+        "loss_profile": 42.39856123776196,
+        "rise": 0.0044595262222002115
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.11.p-1",
+      "score": 5.77340137770444,
+      "passed": false,
+      "errors": {
+        "projection": 0.5825468708492382,
+        "drift": 0.016320812023597947
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.11.p-1",
+      "score": 0.2590689281265222,
+      "passed": false,
+      "errors": {
+        "mid": 38.49976598627942,
+        "direct": 28.607943531167432,
+        "restarted": 28.607943550257072,
+        "closure": 6.447329187658647e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.11.p+1",
+      "score": 0.23579822255908756,
+      "passed": false,
+      "errors": {
+        "loss_profile": 42.30914071137304,
+        "rise": 0.004459526233920274
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.11.p+1",
+      "score": 5.773401381944334,
+      "passed": false,
+      "errors": {
+        "projection": 1.500340400161974,
+        "drift": 0.016320812010877817
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.11.p+1",
+      "score": 0.16071842539297707,
+      "passed": false,
+      "errors": {
+        "mid": 62.1206195434576,
+        "direct": 29.525500073109423,
+        "restarted": 29.525500108765698,
+        "closure": 1.168141366731358e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.12.p-1",
+      "score": 8.37704004980204,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0937390701905876,
+        "rise": 0.00046833508748527625
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.12.p-1",
+      "score": 9.303109909162819,
+      "passed": false,
+      "errors": {
+        "projection": 0.9749093687639657,
+        "drift": 0.00046839439077018055
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.12.p-1",
+      "score": 9.236477062651076,
+      "passed": false,
+      "errors": {
+        "mid": 0.9079579924849149,
+        "direct": 0.982663869802711,
+        "restarted": 0.9826638698033833,
+        "closure": 3.8777939781917154e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.12.p+1",
+      "score": 8.379114948202202,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0934434676953046,
+        "rise": 0.00046833508748527625
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.12.p+1",
+      "score": 8.888979407925477,
+      "passed": false,
+      "errors": {
+        "projection": 1.0249885438010948,
+        "drift": 0.00046839438565486266
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.12.p+1",
+      "score": 9.236470956054314,
+      "passed": false,
+      "errors": {
+        "mid": 0.9098640448889308,
+        "direct": 0.982664585595065,
+        "restarted": 0.9826645855953468,
+        "closure": 1.6254703628033668e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.13.p-1",
+      "score": 8.028927637882811,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.145496341605708,
+        "rise": 0.0009899492157947436
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.13.p-1",
+      "score": 14.327197936651961,
+      "passed": false,
+      "errors": {
+        "projection": 0.5979731866772018,
+        "drift": 0.0016481206123896038
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.13.p-1",
+      "score": 9.302882572296053,
+      "passed": false,
+      "errors": {
+        "mid": 0.9050627016369086,
+        "direct": 0.9749356365900755,
+        "restarted": 0.9749356365928945,
+        "closure": 1.1247007398201456e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.13.p+1",
+      "score": 8.146925900748812,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.127456849592908,
+        "rise": 0.0009899492157947505
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.13.p+1",
+      "score": 6.5916085492669865,
+      "passed": false,
+      "errors": {
+        "projection": 1.4170803795853504,
+        "drift": 0.0016481282973453727
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.13.p+1",
+      "score": 9.328936704994057,
+      "passed": false,
+      "errors": {
+        "mid": 0.9414621285202363,
+        "direct": 0.9719335242794465,
+        "restarted": 0.9719335242832877,
+        "closure": 1.3686314805268576e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.14.p-1",
+      "score": 0.1718257013017783,
+      "passed": false,
+      "errors": {
+        "loss_profile": 58.09851119034255,
+        "rise": 0.004538911152918251
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.14.p-1",
+      "score": 11.914067133739227,
+      "passed": false,
+      "errors": {
+        "projection": 0.7267351445163827,
+        "drift": 0.007393439358488407
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.14.p-1",
+      "score": 0.02953864905810135,
+      "passed": false,
+      "errors": {
+        "mid": 338.43951750909116,
+        "direct": 133.61975105084824,
+        "restarted": 133.6197511412485,
+        "closure": 6.715230380917163e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.14.p+1",
+      "score": 0.1736482976926065,
+      "passed": false,
+      "errors": {
+        "loss_profile": 57.48766502682378,
+        "rise": 0.0045389111628212075
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.14.p+1",
+      "score": 7.391856493990123,
+      "passed": false,
+      "errors": {
+        "projection": 1.2528401164349448,
+        "drift": 0.007393439389090938
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.14.p+1",
+      "score": 0.02375156556207421,
+      "passed": false,
+      "errors": {
+        "mid": 420.9248782912947,
+        "direct": 160.02088420259523,
+        "restarted": 160.02088471252912,
+        "closure": 3.1668807496121916e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.15.p-1",
+      "score": 41.4269870128197,
+      "passed": false,
+      "errors": {
+        "loss_profile": 0.14138854213330726,
+        "rise": 0.0006154516120970184
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.15.p-1",
+      "score": 7.617416415813294,
+      "passed": false,
+      "errors": {
+        "projection": 1.2127810604184126,
+        "drift": 0.008440952510513283
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.15.p-1",
+      "score": 45.72896727389933,
+      "passed": false,
+      "errors": {
+        "mid": 0.03945486180011826,
+        "direct": 0.11867976899858154,
+        "restarted": 0.11867976897211376,
+        "closure": 3.0031900687159786e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.15.p+1",
+      "score": 45.44984233358257,
+      "passed": false,
+      "errors": {
+        "loss_profile": 0.1200227654609721,
+        "rise": 0.0006154516120745294
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.15.p+1",
+      "score": 5.620639796146855,
+      "passed": false,
+      "errors": {
+        "projection": 1.6791568865265751,
+        "drift": 0.008440952508005972
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.15.p+1",
+      "score": 40.85602373386469,
+      "passed": false,
+      "errors": {
+        "mid": 0.1447619490614113,
+        "direct": 0.07080336831342444,
+        "restarted": 0.07080336827384912,
+        "closure": 4.2590911313990743e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.16.p-1",
+      "score": 3.472946657631756,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.7793992496329096,
+        "rise": 0.0007257232331032461
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.16.p-1",
+      "score": 12.31381448845962,
+      "passed": false,
+      "errors": {
+        "projection": 0.7120960413502978,
+        "drift": 0.0007695185569975144
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.16.p-1",
+      "score": 7.40754673110254,
+      "passed": false,
+      "errors": {
+        "mid": 0.6076866852996781,
+        "direct": 1.2499746083429035,
+        "restarted": 1.2499746087341388,
+        "closure": 1.7388429980839206e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.16.p+1",
+      "score": 3.59316774842987,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.683059600924495,
+        "rise": 0.0007257232331032461
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.16.p+1",
+      "score": 5.836345433424648,
+      "passed": false,
+      "errors": {
+        "projection": 1.613400982527555,
+        "drift": 0.0007695186535416412
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.16.p+1",
+      "score": 31.502659654324923,
+      "passed": false,
+      "errors": {
+        "mid": 0.21743351544691322,
+        "direct": 0.10278125695788207,
+        "restarted": 0.10278125694397877,
+        "closure": 1.5495994890112028e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.17.p-1",
+      "score": 8.880187746803882,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0261023173298511,
+        "rise": 0.00016895854562881674
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.17.p-1",
+      "score": 8.267948476263639,
+      "passed": false,
+      "errors": {
+        "projection": 1.1094898787418535,
+        "drift": 0.0003652037886665571
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.17.p-1",
+      "score": 9.160341071729011,
+      "passed": false,
+      "errors": {
+        "mid": 0.956080926992099,
+        "direct": 0.9916624088224752,
+        "restarted": 0.9916624088225684,
+        "closure": 1.1171128555261648e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.17.p+1",
+      "score": 8.866825905319628,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.0277992944465648,
+        "rise": 0.00016895854562881674
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.17.p+1",
+      "score": 10.154252730393422,
+      "passed": false,
+      "errors": {
+        "projection": 0.8848090514891641,
+        "drift": 0.00036521426173965685
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.17.p+1",
+      "score": 9.161689329503918,
+      "passed": false,
+      "errors": {
+        "mid": 0.950218614949305,
+        "direct": 0.9915017569736208,
+        "restarted": 0.9915017569729999,
+        "closure": 7.305138945173423e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.18.p-1",
+      "score": 1.7917980357278969,
+      "passed": false,
+      "errors": {
+        "loss_profile": 5.480986138282944,
+        "rise": 0.0006851605156776037
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.18.p-1",
+      "score": 4.993907077658978,
+      "passed": false,
+      "errors": {
+        "projection": 1.9024401424561062,
+        "drift": 0.009086471342093424
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.18.p-1",
+      "score": 1.4269956957136454,
+      "passed": false,
+      "errors": {
+        "mid": 6.907729616871035,
+        "direct": 0.20658057654409603,
+        "restarted": 0.20658057596715962,
+        "closure": 4.781582964752753e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.18.p+1",
+      "score": 2.1456867427059043,
+      "passed": false,
+      "errors": {
+        "loss_profile": 4.560512553379111,
+        "rise": 0.0006851605156464897
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.18.p+1",
+      "score": 4.858608766358745,
+      "passed": false,
+      "errors": {
+        "projection": 1.9582023539825868,
+        "drift": 0.009086471341064365
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.18.p+1",
+      "score": 1.5067652288789057,
+      "passed": false,
+      "errors": {
+        "mid": 6.53673398372778,
+        "direct": 0.1965615474164499,
+        "restarted": 0.19656154723140604,
+        "closure": 1.5464632906103623e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.19.p-1",
+      "score": 0.6659263007397352,
+      "passed": false,
+      "errors": {
+        "loss_profile": 14.916676753706282,
+        "rise": 0.0012916170026660949
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.19.p-1",
+      "score": 1.7862095653101335,
+      "passed": false,
+      "errors": {
+        "projection": 5.498447233857319,
+        "drift": 0.011706447885803741
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.19.p-1",
+      "score": 2.9226597899480473,
+      "passed": false,
+      "errors": {
+        "mid": 3.321540897231066,
+        "direct": 0.9595438290560462,
+        "restarted": 0.9595438293964415,
+        "closure": 1.7371150692613296e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.19.p+1",
+      "score": 0.7017411540138238,
+      "passed": false,
+      "errors": {
+        "loss_profile": 14.150268696373205,
+        "rise": 0.001291617002647058
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.19.p+1",
+      "score": 4.565847883137743,
+      "passed": false,
+      "errors": {
+        "projection": 2.0901737105459146,
+        "drift": 0.011706447889365656
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.19.p+1",
+      "score": 3.163805513867386,
+      "passed": false,
+      "errors": {
+        "mid": 3.060750544295044,
+        "direct": 0.8890867280273125,
+        "restarted": 0.8890867318626012,
+        "closure": 2.0302344696751e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.20.p-1",
+      "score": 5.776854054975325,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.6310459819194298,
+        "rise": 0.00017402186416653337
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.20.p-1",
+      "score": 6.849788915744434,
+      "passed": false,
+      "errors": {
+        "projection": 1.35989900170715,
+        "drift": 0.00020698078380687428
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.20.p-1",
+      "score": 15.77237636585552,
+      "passed": false,
+      "errors": {
+        "mid": 0.22201623400082707,
+        "direct": 0.5340198691638596,
+        "restarted": 0.5340198691712861,
+        "closure": 1.5937260796663797e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.20.p+1",
+      "score": 5.763036642613875,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.6351963244614067,
+        "rise": 0.0001740218641665299
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.20.p+1",
+      "score": 13.736069507810495,
+      "passed": false,
+      "errors": {
+        "projection": 0.6280102939428109,
+        "drift": 0.00020697982443933227
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.20.p+1",
+      "score": 13.307059777508025,
+      "passed": false,
+      "errors": {
+        "mid": 0.6514808054670564,
+        "direct": 0.4748301363465479,
+        "restarted": 0.47483013674206853,
+        "closure": 7.531288902493337e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.21.p-1",
+      "score": 3.6742701290816417,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.6216289626749436,
+        "rise": 0.0003909703678454876
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.21.p-1",
+      "score": 12.90837464215584,
+      "passed": false,
+      "errors": {
+        "projection": 0.6746908714085704,
+        "drift": 0.0010641333140050148
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.21.p-1",
+      "score": 13.553842355100524,
+      "passed": false,
+      "errors": {
+        "mid": 0.6377981636503868,
+        "direct": 0.44821377815144603,
+        "restarted": 0.4482137780393982,
+        "closure": 2.0306406828660181e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.21.p+1",
+      "score": 3.682456401248801,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.6155786546743047,
+        "rise": 0.0003909703678454876
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.21.p+1",
+      "score": 7.177697566396904,
+      "passed": false,
+      "errors": {
+        "projection": 1.2932044234931244,
+        "drift": 0.0010641477023282733
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.21.p+1",
+      "score": 17.243143081595647,
+      "passed": false,
+      "errors": {
+        "mid": 0.21867252343267207,
+        "direct": 0.4799406720583456,
+        "restarted": 0.4799406728042194,
+        "closure": 1.4342093778259612e-09
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.22.p-1",
+      "score": 0.3925985407452816,
+      "passed": false,
+      "errors": {
+        "loss_profile": 25.371312198503592,
+        "rise": 0.0009359160641675447
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.22.p-1",
+      "score": 3.7787974831293747,
+      "passed": false,
+      "errors": {
+        "projection": 2.5463445169119243,
+        "drift": 0.009730440994199497
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.22.p-1",
+      "score": 0.1721144158830043,
+      "passed": false,
+      "errors": {
+        "mid": 19.58928752253256,
+        "direct": 58.00088567361815,
+        "restarted": 58.00088565168918,
+        "closure": 3.7167178776584015e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.22.p+1",
+      "score": 0.40137499819675176,
+      "passed": false,
+      "errors": {
+        "loss_profile": 24.814357010094724,
+        "rise": 0.0009359160641520849
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.22.p+1",
+      "score": 4.407992053497717,
+      "passed": false,
+      "errors": {
+        "projection": 2.168606630555302,
+        "drift": 0.009730440988197857
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.22.p+1",
+      "score": 0.18906086469206798,
+      "passed": false,
+      "errors": {
+        "mid": 25.34979784062756,
+        "direct": 52.79301944928429,
+        "restarted": 52.793019484955046,
+        "closure": 6.631795201431332e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.23.p-1",
+      "score": 6.110865787568927,
+      "passed": false,
+      "errors": {
+        "loss_profile": 1.536429328941011,
+        "rise": 0.00033751252729377623
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.23.p-1",
+      "score": 7.451436074295188,
+      "passed": false,
+      "errors": {
+        "projection": 1.242023188589976,
+        "drift": 0.011897317364346082
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.23.p-1",
+      "score": 1.8744145079939667,
+      "passed": false,
+      "errors": {
+        "mid": 5.234999253021247,
+        "direct": 0.08251593219420747,
+        "restarted": 0.082515932249208,
+        "closure": 5.99471751229594e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.23.p+1",
+      "score": 10.21198863812001,
+      "passed": false,
+      "errors": {
+        "loss_profile": 0.8792411991794934,
+        "rise": 0.00033751252727667533
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.23.p+1",
+      "score": 5.572402861240548,
+      "passed": false,
+      "errors": {
+        "projection": 1.6945579759776674,
+        "drift": 0.011897317368950961
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.23.p+1",
+      "score": 2.635343501096787,
+      "passed": false,
+      "errors": {
+        "mid": 3.694571749693413,
+        "direct": 0.1586617652959738,
+        "restarted": 0.15866176530767026,
+        "closure": 1.3902179654579367e-11
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.24.p-1",
+      "score": 4.537149993635783,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.1040267599763958,
+        "rise": 0.00023131334063400052
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.24.p-1",
+      "score": 13.807293683724899,
+      "passed": false,
+      "errors": {
+        "projection": 0.6242548923100928,
+        "drift": 0.00026057794751904034
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.24.p-1",
+      "score": 25.29000159405081,
+      "passed": false,
+      "errors": {
+        "mid": 0.29541318187786864,
+        "direct": 0.2844066724008393,
+        "restarted": 0.2844066730238247,
+        "closure": 8.705858773733583e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 1,
+      "case": "C.24.p+1",
+      "score": 4.609489242279834,
+      "passed": false,
+      "errors": {
+        "loss_profile": 2.0694377564170305,
+        "rise": 0.00023131334063400052
+      },
+      "limits": {
+        "loss_profile": 0.1,
+        "rise": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 2,
+      "case": "C.24.p+1",
+      "score": 6.795005882946676,
+      "passed": false,
+      "errors": {
+        "projection": 1.3716690717070383,
+        "drift": 0.0002605779268574221
+      },
+      "limits": {
+        "projection": 0.1,
+        "drift": 0.001
+      },
+      "failure": ""
+    },
+    {
+      "gate": 3,
+      "case": "C.24.p+1",
+      "score": 2.676082687198147,
+      "passed": false,
+      "errors": {
+        "mid": 3.636805311673676,
+        "direct": 0.5239176213288564,
+        "restarted": 0.5239176218027917,
+        "closure": 3.109979678353535e-10
+      },
+      "limits": {
+        "mid": 0.1,
+        "direct": 0.1,
+        "restarted": 0.1,
+        "closure": 0.1
+      },
+      "failure": ""
+    }
+  ],
+  "adapter_sha256": "1ecef1f18d8fa3f1b8f9b48338cf9d58c81c61d570bb06d1e165fa6a204402bc"
+}

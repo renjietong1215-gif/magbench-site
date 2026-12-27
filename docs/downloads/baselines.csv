@@ -1,0 +1,28 @@
+protocol,model,system,gate,task,mean_score,passed,conditions
+MB9-v1,Identity,film,G1,Energy loss,9.090909090909085,0,48
+MB9-v1,Identity,film,G2,Precession,9.090909090909092,0,48
+MB9-v1,Identity,film,G3,Restart,9.090909090909092,0,48
+MB9-v1,Identity,spin,G4,Drift and diffusion,9.090909090909092,0,6
+MB9-v1,Identity,spin,G5,Susceptibility,7.745243110904064,0,1
+MB9-v1,Identity,spin,G6,Relaxation,16.41885574579698,0,6
+MB9-v1,Identity,wall,G7,Edge canting,8.924884369698905,0,24
+MB9-v1,Identity,wall,G8,Wall width,13.553658988740882,0,30
+MB9-v1,Identity,wall,G9,Mobility,9.090909090909092,0,24
+MB9-v1,Applied field,film,G1,Energy loss,1.1601893130025294,0,48
+MB9-v1,Applied field,film,G2,Precession,5.87908989152017,0,48
+MB9-v1,Applied field,film,G3,Restart,10.338931939126445,0,48
+MB9-v1,Applied field,spin,G4,Drift and diffusion,9.090909090909092,0,6
+MB9-v1,Applied field,spin,G5,Susceptibility,3.805274387557679,0,1
+MB9-v1,Applied field,spin,G6,Relaxation,16.41885574579698,0,6
+MB9-v1,Applied field,wall,G7,Edge canting,8.924884369698905,0,24
+MB9-v1,Applied field,wall,G8,Wall width,13.553658988740882,0,30
+MB9-v1,Applied field,wall,G9,Mobility,11.744567983081913,0,24
+MB9-v1,Uniform film,film,G1,Energy loss,5.713531497426955,0,48
+MB9-v1,Uniform film,film,G2,Precession,7.887293147038783,0,48
+MB9-v1,Uniform film,film,G3,Restart,8.260213472828875,0,48
+MB9-v1,Thermal LLG,spin,G4,Drift and diffusion,72.99710941021995,6,6
+MB9-v1,Thermal LLG,spin,G5,Susceptibility,62.53249342832996,1,1
+MB9-v1,Thermal LLG,spin,G6,Relaxation,74.19498892790006,6,6
+MB9-v1,Rigid wall,wall,G7,Edge canting,56.83572674699672,16,24
+MB9-v1,Rigid wall,wall,G8,Wall width,77.07215629696289,30,30
+MB9-v1,Rigid wall,wall,G9,Mobility,66.32860203787001,24,24

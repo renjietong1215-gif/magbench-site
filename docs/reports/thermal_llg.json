@@ -1,0 +1,236 @@
+{
+  "protocol": "MB9-v1",
+  "model": "Thermal LLG",
+  "systems": [
+    "spin"
+  ],
+  "film_sampling": "point",
+  "results": [
+    {
+      "gate": 4,
+      "name": "Drift and diffusion",
+      "system": "spin",
+      "count": 6,
+      "score": 72.99710941021995,
+      "passed": 6
+    },
+    {
+      "gate": 5,
+      "name": "Susceptibility",
+      "system": "spin",
+      "count": 1,
+      "score": 62.53249342832996,
+      "passed": 1
+    },
+    {
+      "gate": 6,
+      "name": "Relaxation",
+      "system": "spin",
+      "count": 6,
+      "score": 74.19498892790006,
+      "passed": 6
+    }
+  ],
+  "cases": [
+    {
+      "gate": 4,
+      "case": "A.65K.a0.15",
+      "score": 80.39465230369915,
+      "passed": true,
+      "errors": {
+        "drift": 0.020921916991329254,
+        "diffusion": 0.02438638284327621
+      },
+      "limits": {
+        "drift": 0.2,
+        "diffusion": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 4,
+      "case": "A.90K.a0.22",
+      "score": 66.43790131753273,
+      "passed": true,
+      "errors": {
+        "drift": 0.10103298875158878,
+        "diffusion": 0.0026777510168434215
+      },
+      "limits": {
+        "drift": 0.2,
+        "diffusion": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 4,
+      "case": "A.120K.a0.18",
+      "score": 72.18627554825405,
+      "passed": true,
+      "errors": {
+        "drift": 0.07706097659285231,
+        "diffusion": 0.016274246581430618
+      },
+      "limits": {
+        "drift": 0.2,
+        "diffusion": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 4,
+      "case": "A.145K.a0.25",
+      "score": 72.1335263462225,
+      "passed": true,
+      "errors": {
+        "drift": 0.0772635834272833,
+        "diffusion": 0.01235355422126827
+      },
+      "limits": {
+        "drift": 0.2,
+        "diffusion": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 4,
+      "case": "A.180K.a0.29",
+      "score": 70.60497196475751,
+      "passed": true,
+      "errors": {
+        "drift": 0.08326617012160284,
+        "diffusion": 0.03316804841170706
+      },
+      "limits": {
+        "drift": 0.2,
+        "diffusion": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 4,
+      "case": "A.220K.a0.34",
+      "score": 76.22532898085375,
+      "passed": true,
+      "errors": {
+        "drift": 0.06237997614970737,
+        "diffusion": 0.02281018836172999
+      },
+      "limits": {
+        "drift": 0.2,
+        "diffusion": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 5,
+      "case": "A.150K.a0.3",
+      "score": 62.53249342832996,
+      "passed": true,
+      "errors": {
+        "zero_mean": 0.006536692467004023,
+        "variance": 0.009434157213428274,
+        "susceptibility": 0.11420407328957954,
+        "fluctuation_response": 0.10476991607615127
+      },
+      "limits": {
+        "zero_mean": 0.05412658773652741,
+        "variance": 0.027984981920643248,
+        "susceptibility": 0.1906042359346366,
+        "fluctuation_response": 0.1926476939112569
+      },
+      "failure": ""
+    },
+    {
+      "gate": 6,
+      "case": "A.s6.500ps",
+      "score": 71.66516368462216,
+      "passed": true,
+      "errors": {
+        "positive": 0.02143594017368533,
+        "negative": 0.006369409035244855
+      },
+      "limits": {
+        "positive": 0.05421630618163119,
+        "negative": 0.05421630618163119
+      },
+      "failure": ""
+    },
+    {
+      "gate": 6,
+      "case": "A.s7.500ps",
+      "score": 84.75293063432571,
+      "passed": true,
+      "errors": {
+        "positive": 0.006887456955061433,
+        "negative": 0.0015010397513433027
+      },
+      "limits": {
+        "positive": 0.03828487610041185,
+        "negative": 0.03828487610041185
+      },
+      "failure": ""
+    },
+    {
+      "gate": 6,
+      "case": "A.s8.500ps",
+      "score": 71.58631805053213,
+      "passed": true,
+      "errors": {
+        "positive": 0.010255996639078058,
+        "negative": 0.0032387034108253276
+      },
+      "limits": {
+        "positive": 0.025839278367229712,
+        "negative": 0.025839278367229712
+      },
+      "failure": ""
+    },
+    {
+      "gate": 6,
+      "case": "A.s6.1000ps",
+      "score": 60.310165228631135,
+      "passed": true,
+      "errors": {
+        "positive": 0.045135496749168835,
+        "negative": 0.01974078839381843
+      },
+      "limits": {
+        "positive": 0.06858504910134783,
+        "negative": 0.06858504910134783
+      },
+      "failure": ""
+    },
+    {
+      "gate": 6,
+      "case": "A.s7.1000ps",
+      "score": 79.82773412442496,
+      "passed": true,
+      "errors": {
+        "positive": 0.008139596337591759,
+        "negative": 0.013027059862830037
+      },
+      "limits": {
+        "positive": 0.0515520010279123,
+        "negative": 0.0515520010279123
+      },
+      "failure": ""
+    },
+    {
+      "gate": 6,
+      "case": "A.s8.1000ps",
+      "score": 77.02762184486426,
+      "passed": true,
+      "errors": {
+        "positive": 0.010613987970728878,
+        "negative": 0.0014227948136951163
+      },
+      "limits": {
+        "positive": 0.03558927361172942,
+        "negative": 0.03558927361172942
+      },
+      "failure": ""
+    }
+  ],
+  "adapter_sha256": "01019e69201856dbfc5912f0510d3cb10ae4ce385a427a5b1d9b890a45cd7f9b"
+}

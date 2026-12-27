@@ -1,0 +1,1051 @@
+{
+  "protocol": "MB9-v1",
+  "model": "Rigid wall",
+  "systems": [
+    "wall"
+  ],
+  "film_sampling": "point",
+  "results": [
+    {
+      "gate": 7,
+      "name": "Edge canting",
+      "system": "wall",
+      "count": 24,
+      "score": 56.83572674699672,
+      "passed": 16
+    },
+    {
+      "gate": 8,
+      "name": "Wall width",
+      "system": "wall",
+      "count": 30,
+      "score": 77.07215629696289,
+      "passed": 30
+    },
+    {
+      "gate": 9,
+      "name": "Mobility",
+      "system": "wall",
+      "count": 24,
+      "score": 66.32860203787001,
+      "passed": 24
+    }
+  ],
+  "cases": [
+    {
+      "gate": 7,
+      "case": "B.270.D-1.38.p-1",
+      "score": 40.61977454360924,
+      "passed": false,
+      "errors": {
+        "edge": 0.029237102432777107
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D-1.38.p-1",
+      "score": 61.865239518231434,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06164165980563352
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D-1.38.p-1",
+      "score": 79.20422511512209,
+      "passed": true,
+      "errors": {
+        "width": 0.026255890837454166
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D-1.38.p+1",
+      "score": 40.61977454360924,
+      "passed": false,
+      "errors": {
+        "edge": 0.029237102432777107
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D-1.38.p+1",
+      "score": 61.865239518231434,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06164165980563352
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D-1.38.p+1",
+      "score": 79.20422511512209,
+      "passed": true,
+      "errors": {
+        "width": 0.026255890837454166
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D-0.98.p-1",
+      "score": 48.88083652502813,
+      "passed": false,
+      "errors": {
+        "edge": 0.020915830050820705
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D-0.98.p-1",
+      "score": 61.89637867461726,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06156034026754531
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D-0.98.p-1",
+      "score": 77.86261745517864,
+      "passed": true,
+      "errors": {
+        "width": 0.02843133620259386
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D-0.98.p+1",
+      "score": 48.88083652502813,
+      "passed": false,
+      "errors": {
+        "edge": 0.020915830050820705
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D-0.98.p+1",
+      "score": 61.89637867461726,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06156034026754531
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D-0.98.p+1",
+      "score": 77.86261745517864,
+      "passed": true,
+      "errors": {
+        "width": 0.02843133620259386
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D+0.98.p-1",
+      "score": 48.88083652502815,
+      "passed": false,
+      "errors": {
+        "edge": 0.020915830050820677
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D+0.98.p-1",
+      "score": 61.896378674617345,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06156034026754509
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D+0.98.p-1",
+      "score": 77.86261745517837,
+      "passed": true,
+      "errors": {
+        "width": 0.028431336202594304
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D+0.98.p+1",
+      "score": 48.88083652502815,
+      "passed": false,
+      "errors": {
+        "edge": 0.020915830050820677
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D+0.98.p+1",
+      "score": 61.896378674617345,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06156034026754509
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D+0.98.p+1",
+      "score": 77.86261745517837,
+      "passed": true,
+      "errors": {
+        "width": 0.028431336202594304
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D+1.38.p-1",
+      "score": 40.61977454360928,
+      "passed": false,
+      "errors": {
+        "edge": 0.02923710243277705
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D+1.38.p-1",
+      "score": 61.865239518231434,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06164165980563352
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D+1.38.p-1",
+      "score": 79.20422511512209,
+      "passed": true,
+      "errors": {
+        "width": 0.026255890837454166
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.270.D+1.38.p+1",
+      "score": 40.61977454360928,
+      "passed": false,
+      "errors": {
+        "edge": 0.02923710243277705
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.270.D+1.38.p+1",
+      "score": 61.865239518231434,
+      "passed": true,
+      "errors": {
+        "mobility": 0.06164165980563352
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D+1.38.p+1",
+      "score": 79.20422511512209,
+      "passed": true,
+      "errors": {
+        "width": 0.026255890837454166
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D-1.38.p-1",
+      "score": 54.668529948980556,
+      "passed": true,
+      "errors": {
+        "edge": 0.016584118904724554
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D-1.38.p-1",
+      "score": 67.20224965841562,
+      "passed": true,
+      "errors": {
+        "mobility": 0.0488045422709702
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D-1.38.p-1",
+      "score": 79.24123226523085,
+      "passed": true,
+      "errors": {
+        "width": 0.026196926955005972
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D-1.38.p+1",
+      "score": 54.668529948980556,
+      "passed": true,
+      "errors": {
+        "edge": 0.016584118904724554
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D-1.38.p+1",
+      "score": 67.20224965841562,
+      "passed": true,
+      "errors": {
+        "mobility": 0.0488045422709702
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D-1.38.p+1",
+      "score": 79.24123226523085,
+      "passed": true,
+      "errors": {
+        "width": 0.026196926955005972
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D-0.98.p-1",
+      "score": 62.98203432550769,
+      "passed": true,
+      "errors": {
+        "edge": 0.011755087326386998
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D-0.98.p-1",
+      "score": 65.50430474585397,
+      "passed": true,
+      "errors": {
+        "mobility": 0.05266172259668078
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D-0.98.p-1",
+      "score": 77.48028087308045,
+      "passed": true,
+      "errors": {
+        "width": 0.029065097432737552
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D-0.98.p+1",
+      "score": 62.98203432550769,
+      "passed": true,
+      "errors": {
+        "edge": 0.011755087326386998
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D-0.98.p+1",
+      "score": 65.50430474585397,
+      "passed": true,
+      "errors": {
+        "mobility": 0.05266172259668078
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D-0.98.p+1",
+      "score": 77.48028087308045,
+      "passed": true,
+      "errors": {
+        "width": 0.029065097432737552
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D+0.98.p-1",
+      "score": 62.98203432550769,
+      "passed": true,
+      "errors": {
+        "edge": 0.011755087326386998
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D+0.98.p-1",
+      "score": 65.50430474585397,
+      "passed": true,
+      "errors": {
+        "mobility": 0.05266172259668078
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D+0.98.p-1",
+      "score": 77.48028087308045,
+      "passed": true,
+      "errors": {
+        "width": 0.029065097432737552
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D+0.98.p+1",
+      "score": 62.98203432550769,
+      "passed": true,
+      "errors": {
+        "edge": 0.011755087326386998
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D+0.98.p+1",
+      "score": 65.50430474585397,
+      "passed": true,
+      "errors": {
+        "mobility": 0.05266172259668078
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D+0.98.p+1",
+      "score": 77.48028087308045,
+      "passed": true,
+      "errors": {
+        "width": 0.029065097432737552
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D+1.38.p-1",
+      "score": 54.668529948980556,
+      "passed": true,
+      "errors": {
+        "edge": 0.016584118904724554
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D+1.38.p-1",
+      "score": 67.20224965841513,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04880454227097131
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D+1.38.p-1",
+      "score": 79.24123226523113,
+      "passed": true,
+      "errors": {
+        "width": 0.02619692695500553
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.450.D+1.38.p+1",
+      "score": 54.668529948980556,
+      "passed": true,
+      "errors": {
+        "edge": 0.016584118904724554
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.450.D+1.38.p+1",
+      "score": 67.20224965841513,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04880454227097131
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D+1.38.p+1",
+      "score": 79.24123226523113,
+      "passed": true,
+      "errors": {
+        "width": 0.02619692695500553
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D-1.38.p-1",
+      "score": 63.08681736811428,
+      "passed": true,
+      "errors": {
+        "edge": 0.01170234422082056
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D-1.38.p-1",
+      "score": 71.4101850721899,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04003604653721049
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D-1.38.p-1",
+      "score": 77.6743294652591,
+      "passed": true,
+      "errors": {
+        "width": 0.028742662715519618
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D-1.38.p+1",
+      "score": 63.08681736811428,
+      "passed": true,
+      "errors": {
+        "edge": 0.01170234422082056
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D-1.38.p+1",
+      "score": 71.4101850721899,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04003604653721049
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D-1.38.p+1",
+      "score": 77.6743294652591,
+      "passed": true,
+      "errors": {
+        "width": 0.028742662715519618
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D-0.98.p-1",
+      "score": 70.77636777074042,
+      "passed": true,
+      "errors": {
+        "edge": 0.008258019774035619
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D-0.98.p-1",
+      "score": 70.09325455791216,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04266708063523916
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D-0.98.p-1",
+      "score": 75.68411472215992,
+      "passed": true,
+      "errors": {
+        "width": 0.03212812274689991
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D-0.98.p+1",
+      "score": 70.77636777074042,
+      "passed": true,
+      "errors": {
+        "edge": 0.008258019774035619
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D-0.98.p+1",
+      "score": 70.09325455791216,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04266708063523916
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D-0.98.p+1",
+      "score": 75.68411472215992,
+      "passed": true,
+      "errors": {
+        "width": 0.03212812274689991
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D+0.98.p-1",
+      "score": 70.77636777074042,
+      "passed": true,
+      "errors": {
+        "edge": 0.008258019774035619
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D+0.98.p-1",
+      "score": 70.09325455791141,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04266708063524072
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D+0.98.p-1",
+      "score": 75.68411472215992,
+      "passed": true,
+      "errors": {
+        "width": 0.03212812274689991
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D+0.98.p+1",
+      "score": 70.77636777074042,
+      "passed": true,
+      "errors": {
+        "edge": 0.008258019774035619
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D+0.98.p+1",
+      "score": 70.09325455791141,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04266708063524072
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D+0.98.p+1",
+      "score": 75.68411472215992,
+      "passed": true,
+      "errors": {
+        "width": 0.03212812274689991
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D+1.38.p-1",
+      "score": 63.086817368114176,
+      "passed": true,
+      "errors": {
+        "edge": 0.011702344220820615
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D+1.38.p-1",
+      "score": 71.41018507219047,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04003604653720938
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D+1.38.p-1",
+      "score": 77.6743294652599,
+      "passed": true,
+      "errors": {
+        "width": 0.028742662715518286
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 7,
+      "case": "B.610.D+1.38.p+1",
+      "score": 63.086817368114176,
+      "passed": true,
+      "errors": {
+        "edge": 0.011702344220820615
+      },
+      "limits": {
+        "edge": 0.02
+      },
+      "failure": ""
+    },
+    {
+      "gate": 9,
+      "case": "B.610.D+1.38.p+1",
+      "score": 71.41018507219047,
+      "passed": true,
+      "errors": {
+        "mobility": 0.04003604653720938
+      },
+      "limits": {
+        "mobility": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D+1.38.p+1",
+      "score": 77.6743294652599,
+      "passed": true,
+      "errors": {
+        "width": 0.028742662715518286
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D+0.00.p-1",
+      "score": 76.45060199443782,
+      "passed": true,
+      "errors": {
+        "width": 0.03080341735866976
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.270.D+0.00.p+1",
+      "score": 76.45060199443782,
+      "passed": true,
+      "errors": {
+        "width": 0.03080341735866976
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D+0.00.p-1",
+      "score": 74.69793311933351,
+      "passed": true,
+      "errors": {
+        "width": 0.03387251269756719
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.450.D+0.00.p+1",
+      "score": 74.69793311933351,
+      "passed": true,
+      "errors": {
+        "width": 0.03387251269756719
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D+0.00.p-1",
+      "score": 70.64020954860914,
+      "passed": true,
+      "errors": {
+        "width": 0.041562433972095914
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    },
+    {
+      "gate": 8,
+      "case": "B.610.D+0.00.p+1",
+      "score": 70.64020954860914,
+      "passed": true,
+      "errors": {
+        "width": 0.041562433972095914
+      },
+      "limits": {
+        "width": 0.1
+      },
+      "failure": ""
+    }
+  ],
+  "adapter_sha256": "3e49643a172384125b7730424f651978585f1307286b54578989b83d80803ee7"
+}

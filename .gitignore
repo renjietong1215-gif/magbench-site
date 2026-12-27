@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.venv*/
+*.egg-info/
+build/
+dist/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+result*.json
+my_model.py

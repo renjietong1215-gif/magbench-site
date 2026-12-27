@@ -1,0 +1,1 @@
+"""MagBench offline checks."""

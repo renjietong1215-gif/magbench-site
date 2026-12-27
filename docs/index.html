@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MagBench · Benchmarking magnetization dynamics</title>
+<meta name="description" content="Test a magnetization model against nine physics checks. Run the Python evaluator locally and compare results on thin films, thermal spins and domain walls.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" as="font" href="assets/inter.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="reports.js"></script>
+<script defer src="field.js"></script>
+<script defer src="validate.js"></script>
+<script defer src="metrics.js"></script>
+<script defer src="interpret.js"></script>
+<script defer src="film-inputs.js"></script>
+<script defer src="explain.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="assets/mark.svg" alt="">MagBench</a>
+<nav id="nav"></nav><div class="tools" id="tools"></div>
+</div></header>
+<main>
+<div id="home">
+<section class="hero"><div class="wrap hero-grid">
+<div id="intro"></div>
+<div class="art">
+<canvas id="field" data-help="art" role="img" aria-label="Illustrative spin texture"></canvas>
+<div class="vis-key"><i>m<sub>z</sub></i><span>−1</span><div class="scale"></div><span>+1</span></div>
+<div class="scene"><button id="play"></button><button id="caption" data-help="art"></button></div>
+</div></div></section>
+<section class="wrap board" id="leaderboard"><div id="board-top"></div><div id="score-table"></div><div id="notes"></div></section>
+</div>
+<section id="page" class="wrap" hidden></section>
+<noscript>MagBench needs JavaScript for local comparisons. <a href="downloads/magbench-mb9-v1.zip">Download the Python evaluation kit</a> or <a href="downloads/baselines.csv">read the baseline results</a>.</noscript>
+</main>
+<footer><div class="wrap" id="footer"></div></footer>
+<dialog id="details" aria-labelledby="dialogtitle"></dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<input id="importer" type="file" multiple accept=".json,application/json" hidden>
+</body>
+</html>

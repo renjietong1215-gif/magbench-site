@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "magbench-mb9"
+version = "1.0.0"
+description = "Local physics checks for magnetization dynamics"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://renjietong1215-gif.github.io/magbench-site/"
+Repository = "https://github.com/renjietong1215-gif/magbench-site"
+
+[project.scripts]
+magbench = "magbench.__main__:main"
+
+[tool.setuptools]
+packages = ["magbench", "magbench.data"]
+
+[tool.setuptools.package-data]
+magbench = ["data/film.npz", "data/wall.npz"]
