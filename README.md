@@ -1,10 +1,13 @@
 # MagBench
 
-[Speed](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) · [Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
+[Leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-summary) · [Summary CSV](docs/downloads/summary.csv) · [Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
 
-MagBench evaluates magnetization dynamics from an initial spin field, material parameters and a prediction time. The **speed** leaderboard measures how long one NVIDIA H200 takes to return 1,024 full magnetization fields at 10 ns. The **physical performance** leaderboard scores five aspects of the predictions. You can test your model locally with one Python function.
+MagBench compares predictions of magnetization dynamics. The [homepage](https://renjietong1215-gif.github.io/magbench-site/#home) lists AD, FLARE, FNO, U-Net, DPOT, CNO, NeuralMAG and MagneX on a 256 × 256 grid. The [table](https://renjietong1215-gif.github.io/magbench-site/#leaderboard) sorts by equivalent throughput in 60 seconds on a single NVIDIA H200, highest first. Select test-set angular error to rank measured results from lowest to highest.
 
-The [P2 v2 weights](https://github.com/renjietong1215-gif/magbench-site/releases/tag/p2-v2) accompany the current H200 measurements. We refitted FLARE and MagneX, retained the other six fits and remeasured all eight models. If you used the [previous kit](https://github.com/renjietong1215-gif/magbench-site/tree/a333f0ec44427d867d2ebb21ac0f1a57aca96853), keep those weights in a separate directory.
+- **Throughput** measures repeated predictions of the first test case through 10 ns. The count includes a fractional final batch. NeuralMAG and MagneX returned zero complete fields in the window. Their estimates use measured integration progress.
+- **Angular error** averages the angle between predicted and reference spins across all 100 Dataset A test conditions, each with five thermal references. The endpoint is 3.5 ns after pulse shutoff. Missing results receive no rank for that metric. See the [measurement protocol](PROTOCOL.md#homepage-summary).
+
+The local evaluation kit supports six dimensions and a separate [128 × 32 pulse experiment](https://renjietong1215-gif.github.io/magbench-site/#rank-speed). Its [reference weights](https://github.com/renjietong1215-gif/magbench-site/releases/tag/p2-v2) and JSON reports apply to those workloads.
 
 ## Run a benchmark
 
@@ -53,7 +56,7 @@ python -m magbench my_model.py --dimension pulse --name "My model" --out pulse.j
 ```
 
 - `--dimension all` runs the original six dimensions. Choose `physics`, `texture`, `symmetry`, `thermal`, `generalization` or `cost` to run one. Texture, symmetry, generalization and cost use `film`. Thermal uses `spin`. The full suite requires `film`, `spin` and `wall`.
-- Run `--dimension pulse` separately for the 10 ns workload. It requires a film adapter that handles a localized current and a restart. The identity example only checks the interface.
+- Run `--dimension pulse` separately for the 128 × 32 film at 10 ns. It requires a film adapter that handles a localized current and a restart. The identity example only checks the interface.
 - Use `--stochastic` with `physics` or `all` for 1,024 independent film restart paths per condition. This can be slow. Thermal requests always use 1,024 samples.
 - Choose a new JSON output path for each run. Use `--force` to replace an existing report.
 
@@ -98,7 +101,7 @@ python tools/fetch_weights.py fno all
 MAGBENCH_MODEL=fno python -m magbench examples/reference.py --dimension all --name FNO --out fno-all.json
 ```
 
-The [downloader](tools/fetch_weights.py) checks each file's size and SHA-256 against the [manifest](docs/downloads/weights.json) and saves it under `weights/`. The adapter reads from that folder by default or from `MAGBENCH_WEIGHTS` if set. It uses CUDA when available and otherwise runs on CPU. The [FLARE runner](examples/flare.py) implements inference for the MagBench tensors independently. CNO-FM and DPOT-Ti appear in the comparison without downloadable weights.
+The [downloader](tools/fetch_weights.py) checks each file's size and SHA-256 against the [manifest](docs/downloads/weights.json) and saves it under `weights/`. The adapter reads from that folder by default or from `MAGBENCH_WEIGHTS` if set. It uses CUDA when available and otherwise runs on CPU. The [FLARE runner](examples/flare.py) implements inference for the MagBench tensors independently. CNO and DPOT appear in the comparison without downloadable weights.
 
 ### Compare FLARE operators
 
@@ -114,19 +117,19 @@ python tools/flare_pulse.py --batch 128 --streams 4 --graph --variant fuse --out
 
 ## Interpret results
 
-Choose **Load results** on the [website](https://renjietong1215-gif.github.io/magbench-site/) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser. Both leaderboards compare the same eight fitted models and rank them independently.
+Choose **Load results** in [Get started](https://renjietong1215-gif.github.io/magbench-site/#start) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser and leave all published ranks unchanged.
 
-- **[Speed](https://renjietong1215-gif.github.io/magbench-site/#rank-speed)** opens by default. Models are ordered by the median total seconds for 1,024 complete 10 ns predictions across three timed passes on one NVIDIA H200, fastest first. Throughput is 1,024 divided by that median. Memory use and the historical 0.5 ns and 5 ns `cost` measurements are diagnostics. Only the median pulse time determines placement.
+- **[128 × 32 pulse](https://renjietong1215-gif.github.io/magbench-site/#rank-speed)** ranks models by the median time for 1,024 complete 10 ns predictions across three passes on one H200, fastest first. Local pulse reports appear here. Memory use and the 0.5 ns and 5 ns `cost` measurements are diagnostics.
 - **[Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality)** combines physics, spin texture, symmetry, thermal fluctuations and generalization. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#leaderboard-scoring) for the five weights, metric groups and handling of ties.
 
-This is an open self-test. Inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
+The local kit is an open self-test. Its inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
 
 ## Methods
 
 The leaderboards measure MagBench adaptations of the following methods. Training data, supervision and pretraining vary by method. The results describe these fitted models under the benchmark protocol.
 
-- [FLARE (arXiv preprint, v2)](https://arxiv.org/abs/2609.34070v2) · [NeuralMAG](https://www.nature.com/articles/s42256-024-00914-7) · [MagneX](https://doi.org/10.1109/TMAG.2026.3752386) · [Schaffer–Exl AD](https://doi.org/10.1088/2632-2153/aebff4)
-- [CNO-FM](https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html) · [DPOT-Ti](https://proceedings.mlr.press/v235/hao24d.html) · [FNO](https://openreview.net/forum?id=c8P9NQVtmnO) · [U-Net](https://doi.org/10.1007/978-3-319-24574-4_28)
+- [FLARE](https://arxiv.org/abs/2609.34070v2) (arXiv preprint) · [NeuralMAG](https://www.nature.com/articles/s42256-024-00914-7) · [MagneX](https://doi.org/10.1109/TMAG.2026.3752386) · [AD](https://doi.org/10.1088/2632-2153/aebff4)
+- [CNO](https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html) · [DPOT](https://proceedings.mlr.press/v235/hao24d.html) · [FNO](https://openreview.net/forum?id=c8P9NQVtmnO) · [U-Net](https://doi.org/10.1007/978-3-319-24574-4_28)
 
 ## Verify and maintain
 
@@ -134,8 +137,10 @@ The leaderboards measure MagBench adaptations of the following methods. Training
 python -m unittest discover -s tests
 python tools/check_model_card.py docs/downloads/model-card.json --adapter examples/rigid_wall.py --report docs/reports/rigid_wall.json
 node tests/reports.cjs
+node tests/leaderboard.cjs
+node tests/summary.cjs
 ```
 
-Node 18+ is only needed for the viewer tests. Run `python tools/build_examples.py` to regenerate the physics controls and `python tools/build_kit.py` to rebuild the download. The static site uses relative URLs under `docs/` and works on GitHub Pages.
+After updating the measured aggregates in `docs/summary.js`, run `node tests/summary.cjs --write-csv` to refresh the downloadable table. Node 18+ runs the viewer tests. Run `python tools/build_examples.py` to regenerate the physics controls and `python tools/build_kit.py` to rebuild the download. The static site uses relative URLs under `docs/` and works on GitHub Pages.
 
 The bundled Inter typeface is distributed under the [SIL Open Font License](docs/assets/Inter-OFL.txt). Publications, third-party code, data and checkpoints retain their own terms.

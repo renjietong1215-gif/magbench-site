@@ -1,8 +1,24 @@
 # MagBench evaluation protocol
 
-`MagBench-P2-v1` supports the [10 ns current pulse](#current-pulse) as a separate speed workload. Request it with `--dimension pulse`. The existing `--dimension all` suite still runs six dimensions. Select `physics`, `texture`, `symmetry`, `thermal`, `generalization` or `cost` to run one of them. The CLI defaults to `physics` (`MB9-v1`, nine checks over 235 conditions). Only physics accepts `--system`.
+## Homepage summary
 
-This is an **open self-test**. Anyone can inspect the inputs and reference quantities, so scores cannot establish performance on a blind holdout. Keep the same checkpoint and inference settings throughout each system. Predict each endpoint from the supplied physical inputs without consulting reference data. Disclose training or tuning overlap.
+The [leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-summary) compares AD, FLARE, FNO, U-Net, DPOT, CNO, NeuralMAG and MagneX on a 256 × 256 grid. The default order puts the highest equivalent throughput first. Select angular error to put the lowest error first. Missing measurements receive no rank in that column. [Download the summary CSV](docs/downloads/summary.csv).
+
+**Grid and precision.** Each method receives the full 256 × 256 magnetization and current map and returns a field on that grid. FNO, U-Net and DPOT were fine-tuned on the 256 × 256 training split of Dataset A. Their checkpoints were selected by mean angular error on the separate validation split. FNO applies conjugate symmetry at the real inverse transform. DPOT keeps 8 × 8 patches and interpolates only the positional embedding to a 32 × 32 token grid. Its ten-frame history continues across pulse shutoff. CNO uses weights trained at 128 × 128 and doubles the spatial sizes at every level while keeping the filters and sampling ratios fixed. Neither operator resizes the input or output fields. The test uses FP64 for AD, FNO, U-Net, DPOT and CNO, and FP32 for FLARE, NeuralMAG and MagneX. TF32 is disabled.
+
+**Equivalent throughput in 60 seconds.** Each run uses a single NVIDIA H200. After warm-up, repeat the first Dataset A test case from the same initial field with the same current pulse. Continue with the current off until 10 ns total and return the full terminal field to host memory. Transfers and synchronization are timed. Count all fields delivered within 60 seconds. For methods trained with 3.5 ns of relaxation, the timing workload extends past that interval. The separate angular error does not measure accuracy at 10 ns. For a batch of size $B$ spanning the cutoff, add $B(60-t_0)/(t_1-t_0)$ field equivalents, where $t_0$ and $t_1$ are its start and finish times in seconds from the start of timing.
+
+NeuralMAG and MagneX delivered zero complete fields by the cutoff. For each, poll integration progress every 16 steps. If the observations bracketing 60 seconds give completed fractions $f_0$ and $f_1$ of a 10 ns trajectory, estimate the work completed across the batch as $32(f_0+f_1)/2$ field equivalents.
+
+**Test-set angular error.** For each of 100 Dataset A conditions, apply the specified 0.2–1 ns pulse and evaluate the field 3.5 ns after switch-off. Each condition has five thermal reference fields. For each condition AD, FNO, U-Net, DPOT and CNO each produce one prediction, and FLARE produces five. Pair every prediction with every reference, giving five pairs per deterministic method and 25 for FLARE.
+
+Normalize both vectors at every cell, clamp their dot product to $[-1,1]$ and take its arccosine in degrees. Average the angles over cells and pairs within each condition, then give all 100 conditions equal weight. The percentage is the mean angle divided by 180° and multiplied by 100. Leave the value missing if the full test is unavailable. A single-pulse field RMS or sign check cannot supply this metric.
+
+## Local evaluation kit
+
+The `MagBench-P2-v1` evaluator runs the separate [128 × 32 current pulse](#current-pulse) with `--dimension pulse`. Use `--dimension all` for six dimensions or select `physics`, `texture`, `symmetry`, `thermal`, `generalization` or `cost` individually. The CLI defaults to `physics` (`MB9-v1`, nine checks over 235 conditions). Only physics accepts `--system`.
+
+The kit is an **open self-test**. Anyone can inspect its inputs and reference quantities, so scores cannot establish performance on a blind holdout. Keep the same checkpoint and inference settings throughout each system. Predict each endpoint from the supplied physical inputs without consulting reference data. Disclose training or tuning overlap. [Load reports locally](https://renjietong1215-gif.github.io/magbench-site/#start) to compare them in the browser. Local reports do not enter published rankings.
 
 ## Adapter
 
@@ -142,7 +158,7 @@ Each segment receives the duration of that segment. Normalize each spin in the f
 3. Synchronize the GPU, then time a complete pass of 1,024 predictions. Include input transfers, any latent generation, both prediction segments, the FP32 normalized restart, final direction normalization in FP64, and transfer of the complete float32 tensor `(1024, 3, 32, 128)` back to host memory. Synchronize again before stopping the timer. Exclude setup, tuning, graph capture, warm-up, post-run checks and file writes.
 4. Check finite, unit-length outputs and compare the first batch of every measured pass with the eager 10 ns calculation at the same batch size and seeds. Record three full pass times. The [speed ranking](#speed) uses their median.
 
-The 10 ns endpoint is common to all methods. Their internal work differs. FNO, U-Net and CNO-FM predict each segment in a single network call. FLARE uses ten predictor–corrector steps per segment and draws a new latent field for each row and segment. Schaffer–Exl AD takes one latent integration step during the pulse and 19 afterward. DPOT-Ti takes 2 and 38 steps, resetting its history at the segment boundary. NeuralMAG and MagneX integrate at 0.125 ps and refresh their learned field every 1 ps.
+In this 128 × 32 experiment, FNO, U-Net and CNO predict each segment in a single network call. FLARE uses ten predictor–corrector steps per segment and draws a new latent field for each row and segment. AD takes one latent integration step during the pulse and 19 afterward. DPOT takes 2 and 38 steps, resetting its history at the segment boundary. NeuralMAG and MagneX integrate at 0.125 ps and refresh their learned field every 1 ps.
 
 ### Operator tuning and verification
 
@@ -154,7 +170,7 @@ The selected [implementation](examples/flare.py) processes batches of 128 on fou
 
 The [reference file](magbench/data/pulse.npz) contains the input, current mask, field at switch-off and terminal fields. We integrated the magnetization in FP64 using projected fourth-order Runge–Kutta with the full nonlocal demagnetizing field, free exchange boundaries and spin-transfer torque. The 0.5 ns pulse ends exactly at a step boundary. The rectangular film uses γ_LL = 2.21 × 10⁵ / μ₀. Each stage updates the effective field. Comparing 0.125 and 0.0625 ps steps gives a vector RMS difference of 8.61 × 10⁻¹¹ at switch-off and below 10⁻¹² after relaxation. This tests time integration on one spatial discretization.
 
-The finer reference has spatial mean mₓ = +0.972563 at 10 ns. The [checker](tools/check_pulse.py) uses every delivered field of the final timed pass. It reports the square root of the mean squared vector distance to that reference across requests and cells, and counts requests in which spatially averaged mₓ has the reference sign. A correct sign alone can hide spatial errors. Repeating an identical input 1,024 times measures throughput under one condition. It provides no evidence for accuracy across different inputs. These checks leave the two rankings unchanged.
+The finer reference has spatial mean mₓ = +0.972563 at 10 ns. The [checker](tools/check_pulse.py) uses every delivered field of the final timed pass. It reports the square root of the mean squared vector distance to that reference across requests and cells, and counts requests in which spatially averaged mₓ has the reference sign. A correct sign alone can hide spatial errors. Repeating an identical input 1,024 times measures throughput under one condition. It provides no evidence for accuracy across different inputs. These checks leave all rankings unchanged.
 
 ### Local measurements
 
@@ -177,7 +193,7 @@ The CUDA runner passes a Python dictionary of shared SI controls and a CUDA int6
 
 ## Compute cost
 
-The `cost` dimension preserves the historical 0.5 ns and 5 ns timing diagnostics. These timings carry no weight on either leaderboard.
+The `cost` dimension records 0.5 ns and 5 ns timing diagnostics. These timings carry no weight in any ranking.
 
 The local evaluator times single-field film calls using the generalization base inputs and seeds. After three warm-ups at each horizon, report median elapsed milliseconds for 96 inputs at 500 ps (`500ps_L1_ms`) and a fixed subset of 20 at 5,000 ps (`5000ps_L1_ms`). This includes the adapter, transfers, output checks, normalization and conversion to float32. `E_B1` is the pooled field error of the timed 500 ps predictions. At 5,000 ps only cost is measured.
 
@@ -185,11 +201,11 @@ The historical measurements used one NVIDIA H200 in eager mode. At both horizons
 
 ## Leaderboard scoring
 
-Both leaderboards use a fixed cohort of [eight fitted models](README.md#methods). They are ranked independently. Local reports and CPU controls leave both rankings unchanged.
+The 128 × 32 pulse and physical performance tables rank a fixed cohort of [eight fitted models](README.md#methods) independently. Local reports and CPU controls leave these rankings unchanged. The [homepage summary](#homepage-summary) uses separate workloads and metrics.
 
 ### Speed
 
-The [default leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) sorts models by **median total seconds per 1,024 complete 10 ns fields**, ascending. Each model runs the [current pulse](#current-pulse) three times on one H200. Throughput equals 1,024 divided by the median seconds. It carries no separate weight. Memory use, physical scores and historical cost measurements have no effect on speed rank.
+The [128 × 32 pulse table](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) sorts models by **median total seconds per 1,024 complete 10 ns fields**, ascending. Each model runs the [current pulse](#current-pulse) three times on one H200. Throughput equals 1,024 divided by the median seconds. It carries no separate weight. Memory use, physical scores and historical cost measurements have no effect on speed rank.
 
 ### Physical performance
 

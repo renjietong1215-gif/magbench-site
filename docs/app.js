@@ -54,7 +54,7 @@ function chrome() {
   $('tools').innerHTML=`<button id="language">${icon('globe',17)} ${zh?'EN':'中文'}</button><a href="${repo}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github',20)}<span>GitHub</span></a><button id="menu" aria-label="${t('Navigation','导航')}" aria-expanded="false">${icon('menu',22)}</button>`;
   $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',String($('nav').classList.toggle('open')))};
   $('language').onclick=()=>{zh=!zh;try{localStorage.setItem('mb-language',zh?'zh':'en')}catch{} render(false)};
-  $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench <small>P2 · v2</small></span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
+  $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench</span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
 }
 const systemBadge = k => `<span class="system ${k}">${icon(k,17)}${sys(k)}</span>`;
 const number = x => x.toFixed(2);
@@ -78,7 +78,7 @@ const snippet = code=>`<div class="code"><pre><code>${esc(code)}</code></pre><bu
 const download=(url,title)=>`<a href="${url}" class="btn primary" download>${icon('download')}${title}</a>`;
 const lead=(title,sub)=>`<div class="intro"><h1>${title}</h1><p>${sub}</p></div>`;
 function start(){
-  return lead(t('Test your model','测试你的模型'),t('Use Python 3.10 or later and NumPy. Your code, weights and predictions stay on your machine.','只需 Python 3.10 或更高版本和 NumPy。代码、权重和预测都留在你的电脑上。'))+`
+  return lead(t('Test your model','测试你的模型'),t('Use Python 3.10 or later and NumPy to run the six dimensions and the 128 × 32 timing test. Your code, weights and predictions stay on your machine.','使用 Python 3.10 或更高版本和 NumPy，可在本地运行六维评测和 128 × 32 脉冲计时。代码、权重和预测都留在你的电脑上。'))+`
   <div class="guide"><div>
   <h2>${t('Run an example','先跑一个示例')}</h2><p>${t('Download and unzip the kit. Open a terminal in the folder containing magbench and examples. The identity adapter returns the initial state for all 235 conditions.','下载并解压评测包，进入含 magbench 和 examples 的目录。恒等示例在全部 235 个条件下都返回初态。')}</p>
   <div class="actions">${download(kit,t('Evaluation kit · ZIP','评测包 · ZIP'))}<a class="btn" href="${repo}">${icon('github')}GitHub</a></div>
@@ -88,9 +88,9 @@ function start(){
   <p>${t('Use the supplied seed and draw independent thermal samples. Return a real array. For PyTorch, convert the output with','使用传入的种子，独立生成热样本。返回实数数组。PyTorch 输出可用')} <code>.detach().cpu().numpy()</code>${t('.',' 转换。')} <a href="${repo}/blob/main/PROTOCOL.md">${t('Parameter dictionary','参数字典')}</a></p>
   <h2>${t('Evaluate all six dimensions','一次跑完六个维度')}</h2>
   ${snippet('python -m magbench my_model.py --dimension all --out six.json')}
-  <p>${t('To run a single dimension, replace all with one of the options below. The cost test records local latency at 0.5 and 5 ns and field error at 0.5 ns. Run the 10 ns speed test separately.','将 all 替换成下方任一参数即可单独评测。计算成本测试记录本机在 0.5 和 5 ns 的单条延迟及 0.5 ns 的场误差。10 ns 速度测试请单独运行。')}</p>
+  <p>${t('To run a single dimension, replace all with one of the options below. The cost test records local latency at 0.5 and 5 ns and field error at 0.5 ns. Run the 128 × 32 pulse test separately.','将 all 替换成下方任一参数即可单独评测。计算成本测试记录本机在 0.5 和 5 ns 的单条延迟及 0.5 ns 的场误差。128 × 32 脉冲计时请单独运行。')}</p>
   <div class="metric-links">${dims.map(d=>`<a class="local-item" href="#rank-${d}">${dimTitle(d)} · ${d}</a>`).join('')}</div>
-  <h2>${t('Time 1,024 predictions at 10 ns','计时 1,024 次 10 ns 终态预测')}</h2>
+  <h2>${t('128 × 32 film · 1,024 predictions at 10 ns','128 × 32 薄膜 · 1,024 次 10 ns 终态预测')}</h2>
   <p>${t('Use the same predict function for a serial run. Each prediction starts from the same 0 K film. The evaluator applies a 0.5 ns current pulse, then evolves the film for 9.5 ns with the current off.','沿用上面的 predict 函数即可逐条运行。每次都从同一幅 0 K 薄膜初态出发，先施加 0.5 ns 电流脉冲，再撤流演化 9.5 ns。')}</p>
   ${snippet('python -m magbench my_model.py --dimension pulse --out pulse.json')}
   <details><summary><code>${t('Batch on one GPU','单卡批量预测')}</code><b>PyTorch</b><b>CUDA</b></summary>
@@ -99,11 +99,11 @@ function start(){
   <p>${t('The runner supplies a CUDA int64 seed per row and per leg. Use the current stream and keep temporary buffers private to each stream. Omit --graph if your adapter needs CPU transfers or cannot be captured.','每个样本的每段预测都有独立种子，通过 CUDA int64 张量传入。请使用当前 CUDA 流，各流独立分配临时缓冲区。若适配器需要与 CPU 交换数据或不支持图捕获，请去掉 --graph。')}</p>
   ${snippet('python tools/pulse_cuda.py my_model.py --batch 128 --streams 2 --graph --out pulse-cuda.json')}
   <p>${t('The GPU runner checks the first batch of each stream against eager execution and reports the median time of three passes. Choose a batch size that divides 1,024.','GPU 工具逐流核对首批结果与直接执行的结果，报告三轮总耗时的中位数。批量大小须能整除 1,024。')}</p></details>
-  <p>${t('Load either JSON file to see local timings and endpoint checks on the','导入任一 JSON 文件即可在')} <a href="#rank-speed">${t('speed leaderboard','速度榜')}</a>${t('. Hardware and batch size affect the comparison.','查看本机用时和终态误差。比较时请留意硬件和批量大小。')}</p>
+  <p>${t('Load either JSON file to see local timings and endpoint checks on the','导入任一 JSON 文件即可在')} <a href="#rank-speed">${dimTitle('speed')}</a>${t('. Hardware and batch size affect the comparison.','查看本机用时和终态误差。比较时请留意硬件和批量大小。')}</p>
   <h2>${t('Run physics checks by system','按体系单独跑物理检验')}</h2>
   <div class="filters pick">${systems.map(k=>`<button data-system="${k}" aria-pressed="${k==='all'}">${sys(k)}</button>`).join('')}</div>
   <div id="command"></div><p>${t('For stochastic thin-film models, add','随机薄膜模型请加')} <code>--stochastic</code>${t(' to run the full 1,024-draw restart check. It makes 147,792 film calls. Each thermal input always requests 1,024 draws.','，对每个条件做 1,024 次重启采样，总计调用薄膜模型 147,792 次。热自旋每个输入固定抽样 1,024 次。')}</p>
-  <h2>${t('Compare locally','在本地比较结果')}</h2><p>${t('Load one or more result JSON files to add them to the table. Each file is checked in your browser. Refreshing clears local results.','选择一个或多个结果 JSON 文件加入表格。浏览器在本地核对文件，刷新页面即可清空。')}</p>
+  <h2>${t('Compare locally','在本地比较结果')}</h2><p>${t('Load a JSON report to see it under the matching dimension or 128 × 32 timing test. Files are checked in your browser. Refreshing clears local results.','导入 JSON 报告，在相应评测维度或 128 × 32 计时表中查看结果。浏览器在本地核对文件，刷新页面即可清空。')}</p>
   <div class="actions"><button class="btn primary" data-import>${icon('import')}${t('Load results','导入结果')}</button><a class="btn" href="reports/thermal_llg.json" download>${icon('download')}${t('Example JSON','示例 JSON')}</a><button class="btn" data-demo>${t('Try example','载入示例')}</button></div>
   </div><aside><h3>${t('Model interface','模型接口')}</h3><dl>
   <dt>m0</dt><dd>${t('Initial spin field','初始磁化场')} · (3, H, W)</dd>
@@ -118,8 +118,9 @@ function command(k){
   $('command').innerHTML=snippet('python -m magbench my_model.py --system '+k+' --out result.json');
 }
 function protocol(){
-  return lead(t('Evaluation protocol','评分规则'),t('Speed ranks models by the time one H200 takes to return 1,024 complete 10 ns fields. We use the median of three passes, with shorter times ranked first. Physical performance combines five dimensions, including nine MB9-v1 physics checks over 235 conditions.','速度榜按单张 H200 交付 1,024 幅完整 10 ns 终态磁化场的总耗时排名，取三轮中位数，越短越好。物理表现榜汇总五个维度，其中物理一致性采用 MB9-v1，在 235 个条件下进行九项检验。'))+`
-  <article><h2>${t('Two independent rankings','两个独立榜单')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
+  return lead(t('Evaluation protocol','评分规则'),t('The 256 × 256 leaderboard ranks methods by 60-second throughput or test-set angular error. Higher throughput and smaller angular error are better. Each column ranks methods independently.','256 × 256 榜单可按 60 秒吞吐量或测试集角误差独立排序。吞吐量越高越好，角误差越小越好。'))+`
+  <article><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>${summaryRules()}
+  <h2>${t('Physical performance and pulse timing','物理表现与脉冲计时')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
   <p>${t('At the tolerance boundary a condition scores 50. Missing a required domain-wall feature scores zero. Invalid shapes, nonfinite values and zero vectors stop the run.','误差恰好等于容差时得 50 分。缺失必需的畴壁特征记零分。形状不符、非有限值或零向量都会中止评测。')}</p>
@@ -130,16 +131,18 @@ function protocol(){
   <li><b>Thermal LLG</b> · ${t('Stochastic Gilbert dynamics with Heun integration and thermal noise.','用 Heun 法积分带热噪声的随机 Gilbert 方程。')}</li>
   <li><b>Rigid wall</b> · ${t('An isolated, relaxed wall with steady low-field motion.','假设孤立畴壁瞬时弛豫，随后在弱场下匀速移动。')}</li></ul>
   <h2>${t('Scope and reproducibility','适用范围与复现')}</h2>
-  <p>${t('MagBench supplies generated initial fields, physical inputs and numerical reference quantities. The test set is open. Scores describe these conditions and cannot establish blind generalization. Local imports are self-reported. Keep model settings fixed within each system.','MagBench 提供自主生成的初始场、物理条件和数值参考量。测试集开放，成绩仅描述这些条件下的表现，不能据此推断盲测泛化能力。本地导入的是自测结果。每个体系内请固定模型配置。')}</p>
+  <p>${t('The six-dimensional kit includes generated initial fields, physical inputs and numerical references. Its test set is open. Scores describe these conditions and cannot establish blind generalization. Local imports are self-reported. Keep model settings fixed within each system.','六维评测包提供自主生成的初始场、物理条件和数值参考量。该评测包的测试集开放，成绩仅描述这些条件下的表现，不能据此推断盲测泛化能力。本地导入的是自测结果。每个体系内请固定模型配置。')}</p>
   <div class="actions"><a class="btn primary" href="${repo}/blob/main/PROTOCOL.md">${icon('book')}${t('Full specification','完整技术规范')}</a><a class="btn" href="#tasks">${label('tasks')}</a></div></article>`;
 }
 function resources(){
   return lead(t('Code and data','代码与数据'),t('Download the evaluator, inspect a baseline or open its report in your browser.','下载评测程序、检查基线代码，或在本地打开结果报告。'))+`
   <div class="actions">${download(kit,t('Evaluation kit · ZIP','评测包 · ZIP'))}<a class="btn" download href="downloads/baselines.csv">${icon('download')}${t('All baselines · CSV','全部基线 · CSV')}</a></div>
-  <article><h2>${t('Measured results','八个模型的实测结果')}</h2>
-  <div class="actions"><a class="btn" href="downloads/all.csv" download>${icon('download')}${t('Raw metrics · CSV','全量原始指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
-  <div class="resource"><b>${t('10 ns pulse timing','10 ns 终态计时')}</b><a href="#rank-speed">${dimTitle('speed')}</a><a download href="downloads/speed.csv" aria-label="${t('Download speed results as CSV','下载速度榜 CSV')}">CSV</a></div>
-  <div class="resource"><b>${t('Pulse reference fields','电流脉冲参考场')}</b><a href="${repo}/blob/main/PROTOCOL.md#physical-check">${t('Numerical method','数值方法')}</a><a href="downloads/pulse.npz" download>NPZ</a></div>
+  <article><h2>${t('Measured results','实测结果')}</h2>
+  <div class="resource"><b>${dimTitle('summary')}</b><a href="#rank-summary">256 × 256</a><a download href="downloads/summary.csv" aria-label="${t('Download throughput and test-set angular error as CSV','下载吞吐量与测试集角误差 CSV')}">CSV</a></div>
+  <h2>${t('Six evaluation dimensions','六维评测')}</h2>
+  <div class="actions"><a class="btn" href="downloads/all.csv" download>${icon('download')}${t('Six dimensions · CSV','六维原始指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
+  <div class="resource"><b>${t('10 ns pulse timing','10 ns 终态计时')}</b><a href="#rank-speed">${dimTitle('speed')}</a><a download href="downloads/speed.csv" aria-label="${t('Download 128 × 32 timing results as CSV','下载 128 × 32 计时 CSV')}">CSV</a></div>
+  <div class="resource"><b>${t('128 × 32 reference fields','128 × 32 脉冲参考场')}</b><a href="${repo}/blob/main/PROTOCOL.md#physical-check">${t('Numerical method','数值方法')}</a><a href="downloads/pulse.npz" download>NPZ</a></div>
   ${dims.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/${d}.csv">CSV</a></div>`).join('')}
   <h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
   ${window.baselines.map(r=>`<div class="resource"><b>${r.model}</b><span>${sys(r.systems.length===3?'all':r.systems[0])}</span><a href="${repo}/blob/main/examples/${r.file}.py">Python</a><a href="reports/${r.file}.json" download>JSON</a><button data-preview="${r.results[0].gate}" data-index="${window.baselines.indexOf(r)}">${t('Inspect','查看')}</button></div>`).join('')}
@@ -149,7 +152,7 @@ function resources(){
   <ul><li><a href="https://doi.org/10.1140/epjb/e2019-90599-6">Abert · Micromagnetics and spintronics</a></li><li><a href="https://doi.org/10.1103/PhysRev.130.1677">Brown · Thermal fluctuations of a single-domain particle</a></li><li><a href="https://doi.org/10.1103/PhysRevB.88.184422">Rohart & Thiaville · Interfacial DMI and edge canting</a></li><li><a href="https://doi.org/10.1209/0295-5075/100/57002">Thiaville et al. · Domain-wall dynamics</a></li></ul>
   <h2>${t('Model literature','模型文献')}</h2>
   <p>${t('Published methods and preprints are starting points for adapters. All leaderboard scores come from measurements of the MagBench adaptations.','以下公开论文与预印本可供编写适配器时参考。榜单上的数值均来自 MagBench 适配模型的独立实测。')}</p>
-  <ul class="papers">${[['FLARE · arXiv v2 '+t('(preprint)','（预印本）'),'https://arxiv.org/abs/2609.34070v2'],['NeuralMAG · 2024','https://www.nature.com/articles/s42256-024-00914-7'],['MagneX · 2026','https://doi.org/10.1109/TMAG.2026.3752386'],['Schaffer–Exl AD · 2026','https://doi.org/10.1088/2632-2153/aebff4'],['CNO-FM · 2024','https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html'],['DPOT · 2024','https://proceedings.mlr.press/v235/hao24d.html'],['FNO · 2021','https://openreview.net/forum?id=c8P9NQVtmnO'],['U-Net · 2015','https://doi.org/10.1007/978-3-319-24574-4_28']].map(([n,u])=>`<li><a href="${u}">${n}</a></li>`).join('')}</ul></article>`;
+  <ul class="papers">${[['FLARE · arXiv '+t('(preprint)','（预印本）'),'https://arxiv.org/abs/2609.34070v2'],['NeuralMAG · 2024','https://www.nature.com/articles/s42256-024-00914-7'],['MagneX · 2026','https://doi.org/10.1109/TMAG.2026.3752386'],['AD · 2026','https://doi.org/10.1088/2632-2153/aebff4'],['CNO · 2024','https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html'],['DPOT · 2024','https://proceedings.mlr.press/v235/hao24d.html'],['FNO · 2021','https://openreview.net/forum?id=c8P9NQVtmnO'],['U-Net · 2015','https://doi.org/10.1007/978-3-319-24574-4_28']].map(([n,u])=>`<li><a href="${u}">${n}</a></li>`).join('')}</ul></article>`;
 }
 
 function notice(message){
@@ -165,7 +168,7 @@ $('importer').onchange=async function(){
     for(const f of files){
       const r=validateLocal(JSON.parse(await f.text()));
       const name=r.model;
-      for(let i=2;names.includes(r.model)||[...reports(),...fresh].some(v=>v.model===r.model);i++)r.model=name+' ('+i+')';
+      for(let i=2;names.includes(r.model)||names.some(n=>methodName(n)===r.model)||[...reports(),...fresh].some(v=>v.model===r.model);i++)r.model=name+' ('+i+')';
       fresh.push(r);
     }
     loadReports(fresh);
@@ -218,8 +221,8 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){
 function render(scroll=true){
   const route=location.hash.slice(1);
   const pages={tasks:dimensionTasks,weights:weightPage,start,protocol,resources};
-  const next=route.startsWith('rank-')?route.slice(5):'speed';
-  if(scroll){view=['speed','quality','controls',...dims].includes(next)?next:'speed';passMode=false;sortKey=groupKeys(view)[0]}
+  const next=route.startsWith('rank-')?route.slice(5):'summary';
+  if(scroll){view=['summary','speed','quality','controls',...dims].includes(next)?next:'summary';passMode=false;sortKey=groupKeys(view)[0]}
   page=Object.hasOwn(pages,route)?route:'home';
   if(dialog.open)dialog.close();
   document.title='MagBench · '+(page==='home'?t('Magnetization dynamics benchmark','磁化动力学基准'):label(page));

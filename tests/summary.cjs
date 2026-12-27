@@ -1,0 +1,89 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.join(__dirname,'..','docs');
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const el = {'score-table':{},notes:{}};
+let chinese = false, modal;
+const context = {
+  window:{}, document:{addEventListener(){}}, $:id=>el[id], icon:()=>'',
+  methodPaper:key=>context.window.methodInfo[key].paper, label:key=>key,
+  t:(en,zh)=>chinese?zh:en, pop:(title,html)=>{modal={title,html};}
+};
+vm.createContext(context);
+for(const script of ['methods','summary']) vm.runInContext(read(script+'.js'), context);
+const speed=context.summaryRanks('throughput'), errors=context.summaryRanks('angle');
+const models=['AD','CNO','DPOT','FLARE','FNO','MagneX','NeuralMAG','U-Net'];
+for(const rows of [speed,errors]){
+  assert.deepEqual(Array.from(rows,r=>r.name).sort(),models);
+  for(const r of rows){
+    assert.equal(r.grid,256);
+    assert([32,64].includes(r.fp));
+    assert(Number.isInteger(r.complete) && r.complete>=0);
+    assert(Number.isInteger(r.tail) && r.tail>0);
+    assert(r.share>=0 && r.share<=1);
+    assert.equal(r.throughput,r.complete+r.share*r.tail);
+    if(r.interval){
+      assert.equal(r.complete,0);
+      assert(Math.abs(r.throughput-(r.interval[0]+r.interval[1])/2)<1e-12);
+    }
+    if(r.angle!=null){
+      assert(Math.abs(r.angle-r.degrees/1.8)<1e-12);
+      assert(r.angle>=0 && r.angle<=100);
+    }
+  }
+}
+for(const r of speed) assert.equal(r.rank,1+speed.filter(v=>v.throughput>r.throughput).length);
+for(const r of errors) assert.equal(r.rank,r.angle==null?undefined:
+  1+errors.filter(v=>v.angle!=null && v.angle<r.angle).length);
+for(let i=1;i<models.length;i++){
+  assert(speed[i-1].throughput>=speed[i].throughput);
+  assert((errors[i-1].angle??Infinity)<=(errors[i].angle??Infinity));
+}
+for(const [name,throughput,error] of [['AD','976.58','22.76'],['FLARE','115.26','18.34']]){
+  const r=speed.find(r=>r.name===name);
+  assert.equal(r.throughput.toFixed(2),throughput);
+  assert.equal(r.angle.toFixed(2),error);
+}
+for(const name of ['DPOT','CNO','FNO','U-Net']){
+  const r=speed.find(r=>r.name===name);
+  assert(r.degrees>0 && r.draws===1);
+  assert(r.complete>0 && r.fp===64);
+}
+for(chinese of [false,true]){
+  for(context.sortKey of ['throughput','angle']){
+    context.summaryTable();
+    const table=el['score-table'].innerHTML;
+    assert.equal((table.match(/class="model-link"/g)||[]).length,8);
+    assert.equal((table.match(/class="position best"/g)||[]).length,1);
+    assert.match(table,chinese?/测试集角误差/:/Test-set angular error/);
+    assert.match(table,chinese?/60 秒吞吐量/:/60 s throughput/);
+    assert.doesNotMatch(table,/Schaffer|CNO-FM|DPOT-Ti|P2|1,024|新旧|旧版|新版/i);
+    assert.match(context.summaryRules(),/3\.7–4\.5 ns/);
+    for(const r of speed){
+      context.showSummaryRow(r);
+      assert.equal(modal.title,r.name);
+      assert(modal.html.includes(context.window.methodInfo[r.key].paper));
+      assert(modal.html.includes(r.throughput.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})));
+      if(r.angle!=null)assert(modal.html.includes(r.angle.toFixed(2)+'%'));
+      else assert(!('degrees' in r));
+      assert.doesNotMatch(modal.html,/undefined|NaN|Infinity/);
+    }
+  }
+}
+const csv = [['method','grid','precision','batch','completed_60s','last_batch','progress_fraction',
+  'progress_basis','trajectories_per_60s','throughput_rank','test_conditions','predictions_per_condition',
+  'references_per_condition','mean_angle_deg','mean_angle_pct','error_rank']];
+for(const r of speed){
+  csv.push([r.name,'256x256','FP'+r.fp,r.batch,r.complete,r.tail,r.share,
+    r.interval?'step_interval_midpoint':'wall_time',r.throughput.toFixed(8),r.rank,
+    r.angle==null?'':100,r.draws,r.angle==null?'':5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
+    errors.find(v=>r.name===v.name).rank]);
+}
+const expected=csv.map(row=>row.join(',')).join('\n')+'\n';
+const file='downloads/summary.csv';
+if(process.argv.includes('--write-csv'))fs.writeFileSync(path.join(root,file),expected);
+assert.equal(read(file).replaceAll('\r\n','\n'),expected);
+console.log('Verified eight full-grid methods, time and solver fractions, angle ranks, bilingual details and summary CSV.');

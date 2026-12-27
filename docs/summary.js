@@ -1,0 +1,118 @@
+'use strict';
+// The 256 × 256 experiment is independent of the 1,024-field timing reports.
+// Only the literature key is shared with the other experiments.
+const methodName = key => ({
+  'Schaffer–Exl AD':'AD', 'DPOT-Ti':'DPOT', 'CNO-FM':'CNO'
+})[key] || key;
+
+const summaryRows = [
+  {key:'FNO', grid:256, fp:64, batch:32, complete:38808, tail:8, share:0.5272827626049146, degrees:43.344930539195204, draws:1},
+  {key:'U-Net', grid:256, fp:64, batch:64, complete:12144, tail:8, share:0.843757147105217, degrees:33.327943196917545, draws:1},
+  {key:'Schaffer–Exl AD', grid:256, fp:64, batch:128, complete:976, tail:1, share:0.5788334927331197, degrees:40.96663517707335, draws:1},
+  {key:'DPOT-Ti', grid:256, fp:64, batch:32, complete:758, tail:1, share:0.6042539162112961, degrees:34.262169601869495, draws:1},
+  {key:'FLARE', grid:256, fp:32, batch:8, complete:115, tail:1, share:0.2563889799343374, degrees:33.01770194088859, draws:5},
+  {key:'CNO-FM', grid:256, fp:64, batch:16, complete:108, tail:1, share:0.9176938028255427, degrees:51.45332906885586, draws:1},
+  {key:'NeuralMAG', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0172, interval:[0.54784,0.55296]},
+  {key:'MagneX', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0164, interval:[0.52224,0.52736]}
+].map(r=>({...r, name:methodName(r.key), throughput:r.complete+r.tail*r.share,
+  angle:r.degrees==null ? null : r.degrees/180*100}));
+
+function summaryRanks(metric) {
+  const eligible=summaryRows.filter(r=>r.grid===256 && r[metric]!=null);
+  const compare=(a,b)=>metric==='angle' ? a.angle-b.angle : b.throughput-a.throughput;
+  const rankedRows=eligible.sort(compare).map((r,_,rows)=>({
+    ...r, rank:1+rows.findIndex(v=>v[metric]===r[metric])
+  }));
+  return rankedRows.concat(summaryRows.filter(r=>r.grid===256 && r[metric]==null));
+}
+
+function summaryTitle(key) {
+  return key==='angle' ? t('Test-set angular error','测试集角误差') : t('60 s throughput','60 秒吞吐量');
+}
+function summaryRules() {
+  return `<h3>${summaryTitle('throughput')} ↑</h3>
+    <p>${t('Each run uses one H200. Each trajectory repeats the 256 × 256 initial state and current pulse of the first test case. Evolution continues after the pulse ends. Each prediction returns the entire magnetization field at 10 ns to the host. The 60 s window includes transfers and synchronization after warm-up.',
+    '在单张 H200 上重复使用首个测试条件的 256 × 256 初态和电流脉冲，撤流后继续演化。每条轨迹只把 10 ns 时的完整磁化场传回主机。预热后计时 60 秒，含传输与同步。')}</p>
+    <p>${t('Equivalent trajectories count completed fields plus the fraction of the final batch inside the window. For the two solvers that finish no fields in 60 s, we estimate progress from the midpoint of a 16-step polling interval.',
+    '等效轨迹数为完整交付数加上尾批按时间比例折算的条数。两种求解器在 60 秒内没有交付完整终态，每 16 步记录一次进度，取截止时所在区间的中点折算。')}</p>
+    <h3>${summaryTitle('angle')} ↓</h3>
+    <p>${t('Dataset A has 100 test conditions with five thermal reference fields each. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns. The 10 ns run measures throughput only.',
+    'Dataset A 测试集有 100 组条件，每组 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。10 ns 任务只用于测速。')}</p>
+    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then give all conditions equal weight. Divide the mean angle by 180° and express it as a percentage. Missing values receive no rank for that metric.',
+    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对 100 组等权平均。平均夹角除以 180°，用百分数表示。缺测项不参与该列排名。')}</p>`;
+}
+
+const formatCount = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function showSummaryRow(r) {
+  const note = {
+    'AD':t('AD integrates the latent dynamics with adaptive Tsit5 steps. Relative tolerance is 10⁻⁷ and absolute tolerance is 10⁻⁹.',
+      'AD 用 Tsit5 自适应步长积分潜空间动力学，相对容差为 10⁻⁷，绝对容差为 10⁻⁹。'),
+    'FLARE':t('FLARE samples the magnetization field at the requested endpoint using flow matching.',
+      'FLARE 通过流匹配对指定时刻的磁化场进行采样。'),
+    'FNO':t('The Fourier operator predicts the pulse and relaxation endpoints. The inverse Fourier transform enforces conjugate symmetry. The timing run extends relaxation beyond the 3.5 ns training interval.',
+      '傅里叶算子分别预测通电末和撤流末的磁化场，逆变换前校正频谱的共轭对称性。测速时的撤流时长超过训练时的 3.5 ns。'),
+    'U-Net':t('U-Net predicts the pulse endpoint and uses it to predict the field after relaxation. The timing run extends relaxation beyond the 3.5 ns training interval.',
+      'U-Net 先预测通电结束时的磁化场，再以此为初态预测撤流后的磁化场。测速时的撤流时长超过训练时的 3.5 ns。'),
+    'DPOT':t('DPOT is fine-tuned on 256 × 256 fields with 8 × 8 patches. Only its positional embedding is interpolated to 32 × 32. The ten-frame history continues across pulse shutoff. Each segment ends with a shorter step when needed.',
+      'DPOT 在 256 × 256 全场上微调，按 8 × 8 分块，仅对位置编码插值。撤流时保留十帧历史，每段不足 250 ps 的余量按实际时长推进。'),
+    'CNO':t('CNO processes the 256 × 256 field directly. Each level doubles its spatial dimensions relative to training at 128 × 128. The filters, sampling ratios and learned weights stay fixed.',
+      'CNO 直接处理 256 × 256 全场。相对于 128 × 128 训练网格，各层空间尺寸加倍，滤波器、采样倍率和权重保持不变。'),
+    'NeuralMAG':t('A real-space network estimates the demagnetizing field during RK4 integration.',
+      '在 RK4 积分过程中，实空间网络估计退磁场。'),
+    'MagneX':t('A learned demagnetization operator supplies the field during RK4 integration.',
+      '在 RK4 积分过程中，用训练好的退磁算子计算退磁场。')
+  }[r.name];
+  const progress = r.interval ? t(
+    `No full field returned by 60 s. The 16-step polling interval bounds the equivalent count between ${r.interval.join(' and ')}.`,
+    `60 秒内完整交付 0 条。按每 16 步的进度记录，等效轨迹数介于 ${r.interval.join(' 与 ')} 之间。`)
+    : t('The final batch counts in proportion to its time inside the 60 s window.',
+        '最后一批按落在 60 秒窗口内的耗时比例折算。');
+  const accuracy = r.angle==null ? `<p>${t('No mean angular error is available across all 100 test conditions.',
+    '暂无覆盖全部 100 组测试条件的平均角误差。')}</p>` :
+    `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${t(
+      `Each of the 100 conditions contributes ${r.draws} × 5 prediction–reference pairs. The fields are read out 3.5 ns after the pulse ends.`,
+      `100 组条件等权。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
+  pop(r.name,`<p>${note} ${methodPaper(r.key)}</p>
+    <h3>${summaryTitle('throughput')}</h3>
+    <div class="formula">${r.complete.toLocaleString('en-US')} + ${r.tail} × ${(r.share*100).toFixed(4)}% ≈ ${formatCount(r.throughput)}</div>
+    <p>${progress} ${t('Batch size','主批量')} ${r.batch} · FP${r.fp}</p>
+    <h3>${summaryTitle('angle')}</h3>${accuracy}
+    <button class="text-link" data-summary-rules>${icon('info',16)} ${t('Measurement details','查看测量方法')}</button>`,
+    `1 × H200 · ${r.grid} × ${r.grid}`);
+}
+
+function summaryTable() {
+  const head = key => {
+    const active=sortKey===key, angle=key==='angle';
+    return `<th scope="col" aria-sort="${active?(angle?'ascending':'descending'):'none'}">
+      <button data-summary-sort="${key}">${summaryTitle(key)} ${angle?'↓':'↑'}
+      <small>${angle?t('100 conditions<span>3.7–4.5 ns</span>','100 组条件<span>3.7–4.5 ns</span>'):t('10 ns · equivalent trajectories','10 ns · 等效轨迹数')}</small></button></th>`;
+  };
+  const row = r => {
+    const attr=`data-summary-row="${r.name}"`;
+    const angle=r.angle==null?t('Missing','缺测'):r.angle.toFixed(2)+'%';
+    return `<tr><td><button ${attr} class="model-link"><span class="position ${r.rank===1?'best':''}">${r.rank||'–'}</span>${r.name}</button></td>
+      <td><button ${attr} aria-label="${r.name} · ${summaryTitle('throughput')} · ${formatCount(r.throughput)}">${r.interval?'≈ ':''}${formatCount(r.throughput)}</button></td>
+      <td><button ${attr} class="${r.angle==null?'unmeasured':''}" aria-label="${r.name} · ${summaryTitle('angle')} · ${angle}">${r.angle==null?'':`<small>${r.degrees.toFixed(2)}°</small>`}${angle}</button></td></tr>`;
+  };
+  const rows=summaryRanks(sortKey);
+  $('score-table').innerHTML=`<div class="scroll"><table class="summary-table by-${sortKey}" aria-label="${label('home')}">
+    <thead><tr><th scope="col"><span class="position">#</span>${t('Method','方法')}</th>${head('throughput')}${head('angle')}</tr></thead>
+    <tbody>${rows.map(row).join('')}</tbody></table></div>`;
+  $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${t(
+    'The final batch is prorated. ≈ marks estimates based on solver progress with no complete field returned. Missing errors are excluded from the error ranking.',
+    '尾批按比例折算。≈ 表示在 60 秒内未交付完整终态，按求解进度估算。角误差缺测的方法不参与误差排名。')}
+    <a href="#protocol">${label('protocol')}</a></p></div>`;
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const d=button.dataset;
+  if(d.summarySort){
+    sortKey=d.summarySort;
+    summaryTable();
+    $('score-table').querySelector(`[data-summary-sort="${sortKey}"]`).focus({preventScroll:true});
+  }
+  if(d.summaryRow)showSummaryRow(summaryRows.find(r=>r.name===d.summaryRow));
+  if(d.summaryRules!==undefined)pop(t('How to read the leaderboard','榜单说明'),summaryRules(),'1 × H200 · 256 × 256');
+});
