@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from . import SYSTEMS, VERSION as PHYSICS_VERSION
-from .suite import DIMENSIONS, VERSION, evaluate
+from .suite import DIMENSION_CHOICES, VERSION, evaluate
 
 
 def load_adapter(path):
@@ -38,7 +38,12 @@ def _print_report(report):
         return
     for dimension, values in report["dimensions"].items():
         print()
-        print("Cost on this machine (batch size 1)" if dimension == "cost" else dimension.title())
+        if dimension == "cost":
+            print("Cost on this machine (batch size 1)")
+        elif dimension == "pulse":
+            print("Pulse on this machine (1,024 × 10 ns, batch size 1)")
+        else:
+            print(dimension.title())
         if dimension == "physics":
             _print_physics(values)
         else:
@@ -50,8 +55,9 @@ def _print_report(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("adapter", type=Path, help="Python file exposing predict()")
-    parser.add_argument("--dimension", choices=[*DIMENSIONS, "all"], default="physics",
-                        help="run a dimension or the full suite (default: physics)")
+    parser.add_argument("--dimension", choices=DIMENSION_CHOICES, default="physics",
+                        help="choose one dimension (default physics), all six dimensions, "
+                             "or the separate pulse workload (1,024 repeats of 10 ns)")
     parser.add_argument("--system", choices=["all", *SYSTEMS],
                         help="restrict the physics checks to one system (default: all)")
     parser.add_argument("--name", help="display name in the comparison table")
@@ -78,6 +84,9 @@ def main():
             print(f"{VERSION}  |  {args.dimension}  |  {args.adapter.name}", flush=True)
         if args.stochastic and args.system in (None, "film", "all"):
             print("Sampling 1,024 independent film restarts per condition.", flush=True)
+        if args.dimension == "pulse":
+            print("Running one warm-up and 1,024 timed film predictions "
+                  "(0.5 ns with current, 9.5 ns without current).", flush=True)
         report = evaluate(predict, dimension=args.dimension, system=args.system,
                           name=args.name or path.stem, stochastic=args.stochastic)
         report["adapter_sha256"] = digest

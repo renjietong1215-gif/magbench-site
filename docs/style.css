@@ -363,7 +363,7 @@ nav{gap:clamp(14px,1.85vw,28px)}
 .boards a[aria-current]:after{content:"";height:3px;background:var(--blue);position:absolute;bottom:-1px;left:0;right:0;border-radius:3px}
 .dim-tabs{margin:12px 0;border:0;padding:0}
 .dim-tabs a{padding:7px 12px}
-.speed-table .num .meter{width:clamp(50px,6vw,96px)}
+.speed-table .num .meter{width:clamp(32px,4vw,64px)}
 .speed-table .num{gap:15px}
 .rank-pill{display:inline-grid;place-items:center;min-width:29px;font-size:.74rem;font-weight:580;border-radius:5px;background:#edf2fa;color:#52627a;line-height:22px}
 .win .rank-pill{background:#deedff;color:#134ac4}
@@ -377,4 +377,13 @@ nav{gap:clamp(14px,1.85vw,28px)}
  .boards{gap:16px;justify-content:space-around}.boards svg{display:none}
  .dim-tabs a{padding:5px 1px}.boards a{font-size:.86rem}
  .speed-table .num{flex-wrap:wrap;align-content:center;gap:3px}.speed-table .num small{flex-basis:100%}
+}
+
+.speed-table .num .meter i{background:#3778dc}
+.speed-table th:nth-child(6),.speed-table td:nth-child(6){border-left:1px solid var(--line)}
+.dialog-body .operator{margin:14px 0}
+@media(max-width:950px){
+ .speed-table .num .meter{display:none}
+ .speed-table th:nth-child(4),.speed-table td:nth-child(4),
+ .speed-table th:nth-child(5),.speed-table td:nth-child(5){display:none}
 }

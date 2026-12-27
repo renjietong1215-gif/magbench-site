@@ -6,7 +6,8 @@ generated. The six sets of downloadable tensors represent MagBench adaptations.
 They contain no upstream pretrained checkpoints. Results describe these runs.
 
 * FLARE. MagBench initialized a new velocity network and adapted the physical
-  conditioning. The public implementation and its pretrained weights remain
+  conditioning. The kit includes an independent inference implementation
+  for the MagBench tensors. The public implementation and its pretrained weights remain
   upstream. We found no general redistribution license for that package.
   Preprint https://arxiv.org/abs/2609.34070v2
 

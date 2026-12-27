@@ -49,15 +49,19 @@ window.publicRanks = function (config, mode) {
   if(!['quality','speed'].includes(mode))throw new Error('Unknown leaderboard');
   const dims=Object.keys(window.scoreRules.groups).filter(k=>k!=='cost');
   const weight=dims.reduce((s,k)=>s+config[k],0);
-  const keys=['5000ps_L1_ms','5000ps_Q48_fields_per_s'];
+  if(mode==='speed'){
+    const rows=Object.keys(window.measuredRuns).map(name=>{
+      const scores=window.speedRuns[name];
+      if(!Number.isFinite(scores?.seconds)||scores.seconds<=0)throw new Error('Missing pulse timing');
+      return {name,scores,total:scores.seconds};
+    }).sort((a,b)=>a.total-b.total);
+    rows.forEach((r,i)=>r.rank=i&&r.total===rows[i-1].total?rows[i-1].rank:i+1);
+    return rows;
+  }
   if(mode==='quality'&&!(weight>0))throw new Error('Set at least one physics weight.');
   const rows=Object.keys(window.measuredRuns).map(name=>{
     const row=window.measuredRuns[name], scores={};
     const mean=xs=>xs.reduce((s,v)=>s+v,0)/xs.length;
-    if(mode==='speed'){
-      for(const k of keys)scores[k]=window.scoreRules.points(row,k);
-      return {name,scores,total:mean(Object.values(scores))};
-    }
     for(const d of dims)scores[d]=mean(window.scoreRules.groups[d].map(g=>mean(g.map(k=>window.scoreRules.points(row,k)))));
     return {name,scores,total:dims.reduce((s,k)=>s+scores[k]*config[k],0)/weight};
   }).sort((a,b)=>+b.total.toFixed(2)-a.total.toFixed(2));

@@ -88,8 +88,18 @@ function start(){
   <p>${t('Use the supplied seed and draw independent thermal samples. Return a real array. For PyTorch, convert the output with','使用传入的种子，独立生成热样本。返回实数数组。PyTorch 输出可用')} <code>.detach().cpu().numpy()</code>${t('.',' 转换。')} <a href="${repo}/blob/main/PROTOCOL.md">${t('Parameter dictionary','参数字典')}</a></p>
   <h2>${t('Evaluate all six dimensions','一次跑完六个维度')}</h2>
   ${snippet('python -m magbench my_model.py --dimension all --out six.json')}
-  <p>${t('To run a single dimension, replace all with one of the options below. The local cost test records single-request latency at 0.5 and 5 ns and field error at 0.5 ns. The public H200 batch and memory measurements require a separate setup.','将 all 替换成下方任一参数即可单独评测。本机成本测试记录 0.5 和 5 ns 的单条延迟、0.5 ns 场误差。公开榜单的 H200 批量吞吐和显存另行测量。')}</p>
+  <p>${t('To run a single dimension, replace all with one of the options below. The cost test records local latency at 0.5 and 5 ns and field error at 0.5 ns. Run the 10 ns speed test separately.','将 all 替换成下方任一参数即可单独评测。计算成本测试记录本机在 0.5 和 5 ns 的单条延迟及 0.5 ns 的场误差。10 ns 速度测试请单独运行。')}</p>
   <div class="metric-links">${dims.map(d=>`<a class="local-item" href="#rank-${d}">${dimTitle(d)} · ${d}</a>`).join('')}</div>
+  <h2>${t('Time 1,024 predictions at 10 ns','计时 1,024 次 10 ns 终态预测')}</h2>
+  <p>${t('Use the same predict function for a serial run. Each prediction starts from the same 0 K film. The evaluator applies a 0.5 ns current pulse, then evolves the film for 9.5 ns with the current off.','沿用上面的 predict 函数即可逐条运行。每次都从同一幅 0 K 薄膜初态出发，先施加 0.5 ns 电流脉冲，再撤流演化 9.5 ns。')}</p>
+  ${snippet('python -m magbench my_model.py --dimension pulse --out pulse.json')}
+  <details><summary><code>${t('Batch on one GPU','单卡批量预测')}</code><b>PyTorch</b><b>CUDA</b></summary>
+  <p>${t('With CUDA-enabled PyTorch, add this function to my_model.py. Replace the identity example with your model. Keep inputs and outputs on the same GPU as FP32 tensors of shape (batch, 3, 32, 128).','安装支持 CUDA 的 PyTorch，在 my_model.py 中加入下方函数，把恒等示例替换成你的模型。输入和输出都使用同一张 GPU 上的 FP32 张量，形状为 (batch, 3, 32, 128)。')}</p>
+  ${snippet('def predict_batch(m0, *, params, time_ps, seeds):\n    return m0.clone()')}
+  <p>${t('The runner supplies a CUDA int64 seed per row and per leg. Use the current stream and keep temporary buffers private to each stream. Omit --graph if your adapter needs CPU transfers or cannot be captured.','每个样本的每段预测都有独立种子，通过 CUDA int64 张量传入。请使用当前 CUDA 流，各流独立分配临时缓冲区。若适配器需要与 CPU 交换数据或不支持图捕获，请去掉 --graph。')}</p>
+  ${snippet('python tools/pulse_cuda.py my_model.py --batch 128 --streams 2 --graph --out pulse-cuda.json')}
+  <p>${t('The GPU runner checks the first batch of each stream against eager execution and reports the median time of three passes. Choose a batch size that divides 1,024.','GPU 工具逐流核对首批结果与直接执行的结果，报告三轮总耗时的中位数。批量大小须能整除 1,024。')}</p></details>
+  <p>${t('Load either JSON file to see local timings and endpoint checks on the','导入任一 JSON 文件即可在')} <a href="#rank-speed">${t('speed leaderboard','速度榜')}</a>${t('. Hardware and batch size affect the comparison.','查看本机用时和终态误差。比较时请留意硬件和批量大小。')}</p>
   <h2>${t('Run physics checks by system','按体系单独跑物理检验')}</h2>
   <div class="filters pick">${systems.map(k=>`<button data-system="${k}" aria-pressed="${k==='all'}">${sys(k)}</button>`).join('')}</div>
   <div id="command"></div><p>${t('For stochastic thin-film models, add','随机薄膜模型请加')} <code>--stochastic</code>${t(' to run the full 1,024-draw restart check. It makes 147,792 film calls. Each thermal input always requests 1,024 draws.','，对每个条件做 1,024 次重启采样，总计调用薄膜模型 147,792 次。热自旋每个输入固定抽样 1,024 次。')}</p>
@@ -108,7 +118,7 @@ function command(k){
   $('command').innerHTML=snippet('python -m magbench my_model.py --system '+k+' --out result.json');
 }
 function protocol(){
-  return lead(t('Evaluation protocol','评分规则'),t('The speed leaderboard uses two 5 ns measurements. The physics leaderboard covers five dimensions. The physics dimension uses MB9-v1, with nine checks over 235 conditions.','速度榜采用 5 ns 实测数据。物理表现榜单独汇总五个维度。物理一致性维度采用 MB9-v1，在 235 个条件下检验九个物理量。'))+`
+  return lead(t('Evaluation protocol','评分规则'),t('Speed ranks models by the time one H200 takes to return 1,024 complete 10 ns fields. We use the median of three passes, with shorter times ranked first. Physical performance combines five dimensions, including nine MB9-v1 physics checks over 235 conditions.','速度榜按单张 H200 交付 1,024 幅完整 10 ns 终态磁化场的总耗时排名，取三轮中位数，越短越好。物理表现榜汇总五个维度，其中物理一致性采用 MB9-v1，在 235 个条件下进行九项检验。'))+`
   <article><h2>${t('Two independent rankings','两个独立榜单')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
@@ -128,6 +138,8 @@ function resources(){
   <div class="actions">${download(kit,t('Evaluation kit · ZIP','评测包 · ZIP'))}<a class="btn" download href="downloads/baselines.csv">${icon('download')}${t('All baselines · CSV','全部基线 · CSV')}</a></div>
   <article><h2>${t('Measured results','八个模型的实测结果')}</h2>
   <div class="actions"><a class="btn" href="downloads/all.csv" download>${icon('download')}${t('Raw metrics · CSV','全量原始指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
+  <div class="resource"><b>${t('10 ns pulse timing','10 ns 终态计时')}</b><a href="#rank-speed">${dimTitle('speed')}</a><a download href="downloads/speed.csv" aria-label="${t('Download speed results as CSV','下载速度榜 CSV')}">CSV</a></div>
+  <div class="resource"><b>${t('Pulse reference fields','电流脉冲参考场')}</b><a href="${repo}/blob/main/PROTOCOL.md#physical-check">${t('Numerical method','数值方法')}</a><a href="downloads/pulse.npz" download>NPZ</a></div>
   ${dims.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/${d}.csv">CSV</a></div>`).join('')}
   <h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
   ${window.baselines.map(r=>`<div class="resource"><b>${r.model}</b><span>${sys(r.systems.length===3?'all':r.systems[0])}</span><a href="${repo}/blob/main/examples/${r.file}.py">Python</a><a href="reports/${r.file}.json" download>JSON</a><button data-preview="${r.results[0].gate}" data-index="${window.baselines.indexOf(r)}">${t('Inspect','查看')}</button></div>`).join('')}
@@ -163,7 +175,7 @@ $('importer').onchange=async function(){
 };
 function loadReports(fresh){
   imported.push(...fresh);
-  const d=dims.find(d=>groupKeys(d).some(k=>k in fresh[0].values))||'physics';
+  const d='seconds' in fresh[0].values?'speed':dims.find(d=>groupKeys(d).some(k=>k in fresh[0].values))||'physics';
   if(location.hash==='#rank-'+d){table();$('leaderboard').scrollIntoView()}
   else location.hash='rank-'+d;
 }

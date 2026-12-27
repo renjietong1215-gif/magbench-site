@@ -1,6 +1,6 @@
 # MagBench evaluation protocol
 
-`MagBench-P2-v1` measures six dimensions. Its physics component, `MB9-v1`, covers nine checks over 235 conditions. The CLI defaults to physics. Use `--dimension all` for all six dimensions or select `physics`, `texture`, `symmetry`, `thermal`, `generalization` or `cost`. Only physics accepts `--system`.
+`MagBench-P2-v1` supports the [10 ns current pulse](#current-pulse) as a separate speed workload. Request it with `--dimension pulse`. The existing `--dimension all` suite still runs six dimensions. Select `physics`, `texture`, `symmetry`, `thermal`, `generalization` or `cost` to run one of them. The CLI defaults to `physics` (`MB9-v1`, nine checks over 235 conditions). Only physics accepts `--system`.
 
 This is an **open self-test**. Anyone can inspect the inputs and reference quantities, so scores cannot establish performance on a blind holdout. Keep the same checkpoint and inference settings throughout each system. Predict each endpoint from the supplied physical inputs without consulting reference data. Disclose training or tuning overlap.
 
@@ -15,6 +15,7 @@ def predict(m0, *, system, params, time_ps, seed, samples):
 ```sh
 python -m magbench examples/thermal_llg.py --system spin --out spin.json
 python -m magbench my_model.py --dimension all --out result.json
+python -m magbench my_model.py --dimension pulse --out pulse.json
 ```
 
 The CLI records the model name and adapter SHA-256. Physics alone produces an `MB9-v1` report with `results` and `cases`. All other selections produce a `MagBench-P2-v1` report with the requested entries under `dimensions`. A full run embeds the complete physics report at `dimensions.physics`. The [model setup guide](README.md#run-a-fitted-model) covers optional reference checkpoints.
@@ -30,6 +31,8 @@ The CLI records the model name and adapter SHA-256. Physics alone produces an `M
 | `D_J_m2` | Interfacial Dzyaloshinskii–Moriya interaction (DMI) coefficient (J/m²) |
 | `temperature_K`, `moment_J_T` | Temperature (K) and, for `spin` only, magnetic moment (J/T) |
 | `periodic_y`, `shape_compensated` | Periodic y boundary for walls. For a shape-compensated single spin, omit the demagnetizing field. |
+| `J_A_m2`, `fixed_py`, `polarization` | Pulse only. Current density (A/m²), signed y component of the fixed layer, and polarization fraction |
+| `mask_x_m`, `mask_y_m`, `mask_halfwidth_m` | Pulse only. Centre coordinates and half-width of the square contact (m) |
 
 Use a local random generator initialized with the supplied integer seed. Draw independent samples within a call. The evaluator controls pairing across calls. Indices below start at zero.
 
@@ -110,32 +113,91 @@ At 500 ps, pair each of 96 base film inputs (eight devices × twelve drives) wit
 
 Normalize each spin and store predictions as float32 before computing differences in float64. Let $\|u\|$ denote the RMS vector length pooled over all 96 inputs and all film sites. Each `_E` is $\|m-m^\ast\|$. For each change, subtract the base field to obtain $\Delta m$ and $\Delta m^\ast$. Each `_R` is $100(1-\|\Delta m-\Delta m^\ast\|/\|\Delta m^\ast\|)$. Repeating the base prediction gives zero response score. A negative value indicates a larger response error than repeating the base prediction.
 
+## Current pulse
+
+**Workload.** Predict 1,024 terminal fields for the same 10 ns experiment. Restart from the same initial film for every prediction. The 1,024 rows are repeats of one physical input. A deterministic model may produce identical fields, but it must compute every row. Never return cached predictions, broadcast one prediction to the other rows, or use a reference trajectory for the restart.
+
+### Film and drive
+
+Use the initial field for base request 48 in [generalization](#generalization), with its original float32 components. [`pulse.inputs()`](magbench/pulse.py) returns this field and the controls for both segments. The external magnetic field is zero throughout.
+
+| Quantity | Setting |
+|---|---|
+| Film and grid | 500 × 125 × 2 nm, 128 × 32 × 1 cells in x, y, z order, open boundaries |
+| Material | Saturation magnetization 700 kA/m, exchange stiffness 10 pJ/m, Gilbert damping 0.02, zero anisotropy and DMI |
+| Temperature and field | 0 K, `B_T = (0, 0, 0)` |
+| Contact | Centre (64, 0) nm relative to the film centre, half-width 64 nm |
+| Polarizer | `fixed_py = -1`, `polarization = 0.62` |
+| First segment | 500 ps at `J_A_m2 = 1.5e12` inside the contact, zero outside |
+| Second segment | 9,500 ps at `J_A_m2 = 0`. All other parameters stay fixed. |
+
+For column $i$ and row $j$, the cell centre is $x=(i+0.5-64)\Delta x$, $y=(j+0.5-16)\Delta y$. The contact selects cells with both $|x-64\,\mathrm{nm}|<64\,\mathrm{nm}$ and $|y|<64\,\mathrm{nm}$. This strict test covers columns 64 through 96 and all 32 rows, or 1,056 cells. The signed input map is `-fixed_py * J_A_m2 / 1.5e12` inside the contact and zero elsewhere.
+
+Each segment receives the duration of that segment. Normalize each spin in the first prediction and pass it to the second segment. For global row $r=0,\ldots,1023$ and segment $l=0,1$, use `1024 * (810251 + l) + r` for each independent latent draw. Batch size and stream scheduling leave the row-to-seed mapping unchanged. Repeated timing passes regenerate the same streams. At 0 K, thermal noise is zero.
+
+### Published H200 measurement
+
+1. Use one NVIDIA H200 and frozen film weights. Run inference in FP32 with TF32 disabled. Prepare host input buffers, load weights, warm up and select the execution configuration before timing. Candidate configurations include eager execution, fixed-shape execution and CUDA Graph replay, with batch size and stream count selected per model. A batch or stream always uses its own inputs and outputs.
+2. On separate tuning windows, compare median elapsed time per field over three trials. NeuralMAG and MagneX use short windows of 50 ps per segment for tuning. Select the fastest configuration that passes validation. Every selected configuration must pass the full 10 ns comparison against the same model in eager mode. The maximum absolute component difference must be at most 10⁻⁴ and the RMS vector difference at most 10⁻⁵. This tests implementation agreement. Physical accuracy is evaluated separately.
+3. Synchronize the GPU, then time a complete pass of 1,024 predictions. Include input transfers, any latent generation, both prediction segments, the FP32 normalized restart, final direction normalization in FP64, and transfer of the complete float32 tensor `(1024, 3, 32, 128)` back to host memory. Synchronize again before stopping the timer. Exclude setup, tuning, graph capture, warm-up, post-run checks and file writes.
+4. Check finite, unit-length outputs and compare the first batch of every measured pass with the eager 10 ns calculation at the same batch size and seeds. Record three full pass times. The [speed ranking](#speed) uses their median.
+
+The 10 ns endpoint is common to all methods. Their internal work differs. FNO, U-Net and CNO-FM predict each segment in a single network call. FLARE uses ten predictor–corrector steps per segment and draws a new latent field for each row and segment. Schaffer–Exl AD takes one latent integration step during the pulse and 19 afterward. DPOT-Ti takes 2 and 38 steps, resetting its history at the segment boundary. NeuralMAG and MagneX integrate at 0.125 ps and refresh their learned field every 1 ps.
+
+### Operator tuning and verification
+
+The published times describe the tested implementations. Optimization effort varies across models. After the shared sweep, we ran a separate FLARE comparison on the same physical H200. We kept all 40 velocity-network evaluations and the original FP32 precision. The optimized implementation reuses conditioning projections within each segment, fuses pointwise modulation, SiLU and open-boundary padding, and combines nearest-neighbor upsampling with boundary padding. We rejected any configuration that changed even one delivered bit.
+
+The selected [implementation](examples/flare.py) processes batches of 128 on four streams with CUDA Graphs. Every pass reproduced all 1,024 fields exactly. Alternating the two implementations on the same card gave medians of 3.377261 s for the prior two-stream configuration and 2.744095 s for the fused four-stream configuration. The latter is the leaderboard time. A subsequent full-size sweep of four versus eight streams gave 2.740892 and 2.744901 s, respectively. An independent three-pass recheck of the four-stream configuration gave 2.747548 s. Fine timing differences can vary across runs. These measurements give no guarantee of a global optimum.
+
+### Physical check
+
+The [reference file](magbench/data/pulse.npz) contains the input, current mask, field at switch-off and terminal fields. We integrated the magnetization in FP64 using projected fourth-order Runge–Kutta with the full nonlocal demagnetizing field, free exchange boundaries and spin-transfer torque. The 0.5 ns pulse ends exactly at a step boundary. The rectangular film uses γ_LL = 2.21 × 10⁵ / μ₀. Each stage updates the effective field. Comparing 0.125 and 0.0625 ps steps gives a vector RMS difference of 8.61 × 10⁻¹¹ at switch-off and below 10⁻¹² after relaxation. This tests time integration on one spatial discretization.
+
+The finer reference has spatial mean mₓ = +0.972563 at 10 ns. The [checker](tools/check_pulse.py) uses every delivered field of the final timed pass. It reports the square root of the mean squared vector distance to that reference across requests and cells, and counts requests in which spatially averaged mₓ has the reference sign. A correct sign alone can hide spatial errors. Repeating an identical input 1,024 times measures throughput under one condition. It provides no evidence for accuracy across different inputs. These checks leave the two rankings unchanged.
+
+### Local measurements
+
+The [runner examples](README.md#time-the-10-ns-pulse) cover two interfaces. Both produce a `MagBench-P2-v1` JSON report with `dimensions.pulse`. Local timings depend on the adapter, hardware and execution mode.
+
+| Runner | Warm-up and timing | Interface |
+|---|---|---|
+| `python -m magbench my_model.py --dimension pulse` | One warm-up pair, then one timed pass of 1,024 sequential pairs | Standard NumPy `predict`, `system="film"`, `samples=1`. The checked interface normalizes in float64 and converts to float32 at both segment boundaries. |
+| `python tools/pulse_cuda.py my_batch.py --batch 128` | Eager warm-up and optional graph capture, then three synchronized passes | `predict_batch(m0, *, params, time_ps, seeds)` on one CUDA device. The restart is float32. Each batch must return a float32 tensor of shape `(B, 3, 32, 128)` on that device. |
+
+The CUDA runner passes a Python dictionary of shared SI controls and a CUDA int64 vector of per-row seeds. Choose a positive batch size that divides 1,024. The stream count can range from one to the number of batches. With `--graph`, keep control flow and shapes fixed and consume the seeds on the device. Each stream needs separate mutable buffers. The runner compares each stream's first timed batch against eager execution. It records device details, settings, three individual timings, peak reserved memory and numerical checks in `pulse_info`.
+
+| Field in `dimensions.pulse` | Meaning |
+|---|---|
+| `seconds` | Elapsed time for the complete 1,024-field pass, or the median of three passes for the CUDA runner |
+| `fields_per_s` | 1,024 divided by `seconds` |
+| `mean_mx` | Mean x component over all delivered spins and rows of the last pass |
+| `error` | Vector RMS difference from the fine terminal reference |
+| `agree` | Count of fields with the same sign of mean mₓ as the reference |
+
 ## Compute cost
+
+The `cost` dimension preserves the historical 0.5 ns and 5 ns timing diagnostics. These timings carry no weight on either leaderboard.
 
 The local evaluator times single-field film calls using the generalization base inputs and seeds. After three warm-ups at each horizon, report median elapsed milliseconds for 96 inputs at 500 ps (`500ps_L1_ms`) and a fixed subset of 20 at 5,000 ps (`5000ps_L1_ms`). This includes the adapter, transfers, output checks, normalization and conversion to float32. `E_B1` is the pooled field error of the timed 500 ps predictions. At 5,000 ps only cost is measured.
 
-The benchmark uses a single NVIDIA H200 in eager mode. At both horizons it measures single-field latency, median throughput in fields/s over ten passes of 96 fields in batches of 48, and peak PyTorch reserved GPU memory in MiB including cache at batch sizes 1 and 48. Local timing depends on hardware. Local reports omit batch throughput and GPU memory.
+The historical measurements used one NVIDIA H200 in eager mode. At both horizons they recorded single-field latency, median throughput in fields/s over ten passes of 96 fields in batches of 48, and peak PyTorch reserved GPU memory in MiB including cache at batch sizes 1 and 48. Local `cost` reports omit batch throughput and GPU memory.
 
 ## Leaderboard scoring
 
-Both leaderboards use a fixed cohort of [eight fitted models](README.md#methods). The [scoring code](docs/scoring.js) converts each scored measurement into relative points. Local reports and CPU controls leave both rankings unchanged.
-
-1. Round raw values using JavaScript `toFixed` before comparing. Use integer counts, two decimal places for G1–G9, R, milliseconds, fields/s and percentage points, and five for the remaining scored values.
-2. Assign places from 1 to 8. Tied values share the average of the places they occupy. A place $p$ earns $100(8-p)/7$ points. For example, two models tied for first each receive place 1.5 and approximately 92.86 points.
-3. Calculate each leaderboard score from unrounded points as described below. Rank scores in descending order at two decimal places. Equal displayed scores share a rank and the next rank skips the occupied places, as in 1, 1, 3.
+Both leaderboards use a fixed cohort of [eight fitted models](README.md#methods). They are ranked independently. Local reports and CPU controls leave both rankings unchanged.
 
 ### Speed
 
-The [default leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) uses only the 5 ns prediction horizon. The speed score is the arithmetic mean of the relative points for these two measurements.
-
-| Measurement | Metric | Preferred direction | Weight |
-|---|---|---|---:|
-| Single-field latency | `5000ps_L1_ms` | Lower milliseconds | 50% |
-| Batch-48 throughput | `5000ps_Q48_fields_per_s` | Higher fields/s | 50% |
-
-Select either column heading to view the independent ranking for that measurement. All 0.5 ns measurements and GPU memory at both horizons are shown only in the raw data and details. They carry no ranking weight.
+The [default leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) sorts models by **median total seconds per 1,024 complete 10 ns fields**, ascending. Each model runs the [current pulse](#current-pulse) three times on one H200. Throughput equals 1,024 divided by the median seconds. It carries no separate weight. Memory use, physical scores and historical cost measurements have no effect on speed rank.
 
 ### Physical performance
+
+The [scoring code](docs/scoring.js) converts each physical measurement into relative points.
+
+1. Round raw values using JavaScript `toFixed` before comparing. Use integer counts, two decimal places for G1–G9, R and percentage points, and five for the remaining scored values.
+2. Assign places from 1 to 8. Tied values share the average of the places they occupy. A place $p$ earns $100(8-p)/7$ points. For example, two models tied for first each receive place 1.5 and approximately 92.86 points.
+3. Calculate the physical performance score from unrounded points as described below. Rank scores in descending order at two decimal places. Equal displayed scores share a rank and the next rank skips the occupied places, as in 1, 1, 3.
 
 The [physical performance leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) uses five dimensions. Average relative points equally within each group, then average the groups equally within each dimension. For example, the four probability errors together account for one-third of the thermal score. Arrows indicate which values rank higher.
 

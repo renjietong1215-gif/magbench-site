@@ -57,7 +57,7 @@ def _load(path, device):
 
 @torch.inference_mode()
 def predict(m0, *, system, params, time_ps, seed, samples):
-    """Integrate the learned field for a spin, wall or film."""
+    """Integrate the learned field with the shared film pulse and local torques."""
     if system not in ("film", "spin", "wall"):
         raise ValueError("Choose film, spin or wall")
     directory = Path(os.environ.get("MAGBENCH_WEIGHTS", "weights")).expanduser().resolve()

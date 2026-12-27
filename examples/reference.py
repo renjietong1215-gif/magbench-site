@@ -1,7 +1,7 @@
-"""Run five MagBench reference models with PyTorch 2.6 or newer.
+"""Run six MagBench reference models with PyTorch 2.6 or newer.
 
 Set MAGBENCH_WEIGHTS to the directory containing fno-film.pt, fno-spin.pt
-and fno-wall.pt. Set MAGBENCH_MODEL to unet, ad, magnex or neuralmag for the corresponding
+and fno-wall.pt. Set MAGBENCH_MODEL to unet, ad, flare, magnex or neuralmag for the corresponding
 files. Only the checkpoints for the requested systems are loaded.
 
 FNO and U-Net predict changes in Cartesian magnetization. Schaffer–Exl AD
@@ -19,9 +19,10 @@ from torch import nn
 from torch.nn import functional as F
 
 if __package__:
-    from . import ad, magnex, neuralmag
+    from . import ad, flare, magnex, neuralmag
 else:
     import ad
+    import flare
     import magnex
     import neuralmag
 
@@ -113,12 +114,14 @@ def _load(path, model, device):
 
 
 def _encode(x, p, time_ps):
-    """23 SI inputs and four time features. No current is applied in these tasks."""
+    """23 SI inputs and four time features, including the contact geometry."""
     h, w = x.shape[-2:]
     physical = x.new_tensor([
         p["temperature_K"], p["alpha"], *p["B_T"], p["Ms_A_m"], p["A_J_m"],
-        p["Ku_J_m3"], p["D_J_m2"], *p["cell_m"], 0, 0, p["periodic_y"], 0,
-        0, 0, 0, w, h, p["gamma_rad_s_T"], p["shape_compensated"],
+        p["Ku_J_m3"], p["D_J_m2"], *p["cell_m"], p.get("J_A_m2", 0),
+        p.get("fixed_py", 0), p["periodic_y"], p.get("polarization", 0),
+        p.get("mask_x_m", 0), p.get("mask_y_m", 0), p.get("mask_halfwidth_m", 0),
+        w, h, p["gamma_rad_s_T"], p["shape_compensated"],
     ])
     scale = x.new_tensor([
         300, 0.5, 1, 1, 1, 8e5, 15e-12, 8e5, 0.00325, 4e-9, 4e-9, 4e-9, 1.5e12,
@@ -141,8 +144,8 @@ def predict(m0, *, system, params, time_ps, seed, samples):
         adapter = magnex if model == "magnex" else neuralmag
         return adapter.predict(m0, system=system, params=params, time_ps=time_ps,
                                seed=seed, samples=samples)
-    if model not in ("fno", "unet", "ad") or system not in ("film", "spin", "wall"):
-        raise ValueError("Choose fno, unet, ad, magnex or neuralmag and a system from film, spin, wall.")
+    if model not in ("fno", "unet", "ad", "flare") or system not in ("film", "spin", "wall"):
+        raise ValueError("Choose fno, unet, ad, flare, magnex or neuralmag and a system from film, spin, wall.")
     directory = Path(os.environ.get("MAGBENCH_WEIGHTS", "weights")).expanduser().resolve()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     path = directory / f"{model}-{system}.pt"
@@ -151,18 +154,21 @@ def predict(m0, *, system, params, time_ps, seed, samples):
         return x.expand(samples, -1, -1, -1).cpu().numpy()
     features, sigma = _encode(x, params, time_ps)
     rng = torch.Generator(device=device).manual_seed(seed)
+    h, w = (32, 128) if system == "spin" else x.shape[-2:]
+    current = magnex.current_map(x, params, shape=(h, w))
+    if model == "flare":
+        return flare.forecast(x, params, features, rng, samples, path, current)
     if model == "ad":
-        return ad.forecast(x, params, features, time_ps, rng, samples, path)
+        return ad.forecast(x, params, features, time_ps, rng, samples, path, current)
     net = _load(path, model, device)
     noise = torch.randn((samples, *x.shape), device=device, generator=rng, dtype=x.dtype) * sigma
 
     # A single spin is lifted to a constant field, including its noise vector.
     # Reduce its predicted displacement back to one spin after the network.
-    h, w = (32, 128) if system == "spin" else x.shape[-2:]
     cols = (torch.arange(w, dtype=x.dtype, device=device) + 0.5 - w / 2) * 2 / w
     rows = (torch.arange(h, dtype=x.dtype, device=device) + 0.5 - h / 2) * 2 / h
     yy, xx = torch.meshgrid(rows, cols, indexing="ij")
-    maps = torch.cat((torch.stack((xx, yy, torch.zeros_like(xx))),
+    maps = torch.cat((torch.stack((xx, yy, current)),
                       features[:, None, None].expand(-1, h, w)))
     outputs = []
     # Bound activation memory even for the full thermal ensemble.

@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 global.window=global;
-for(const file of ['config','results','scoring','checkpoints','methods'])require('../docs/'+file+'.js');
+for(const file of ['config','results','speed','scoring','checkpoints','methods'])require('../docs/'+file+'.js');
 const labels=Object.keys(measuredRuns), keys=Object.keys(scoreRules.groups);
 assert.equal(labels.length,8);
 assert.equal(keys.length,6);
@@ -48,15 +48,39 @@ assert.throws(()=>computeScores({...scoreConfig,physics:-1}));
 console.log('Checked 1,880 cases, 18 weights, six dimensions, tied ranks and weighted totals.');
 
 const speed = publicRanks(scoreConfig,'speed'), quality = publicRanks(scoreConfig,'quality');
-const latency = '5000ps_L1_ms', throughput = '5000ps_Q48_fields_per_s';
-for(const r of speed){
-  const key = measuredRuns[r.name];
-  const faster = labels.filter(n=>measuredRuns[n][latency]<key[latency]).length;
-  const higher = labels.filter(n=>measuredRuns[n][throughput]>key[throughput]).length;
-  assert(Math.abs(r.total-100*(1-(faster+higher)/14))<1e-8);
+assert.deepEqual(Object.keys(speedRuns).sort(),[...labels].sort());
+assert.equal(speed.length,labels.length);
+const csv = require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/downloads/speed.csv'),'utf8').trim().split(/\r?\n/);
+assert.equal(csv.length,9);
+for(const [i,r] of speed.entries()){
+  const data = speedRuns[r.name];
+  assert.equal(data.trials.length,3);
+  assert(data.trials.every(x=>Number.isFinite(x)&&x>0));
+  assert.equal(data.seconds,[...data.trials].sort((a,b)=>a-b)[1]);
+  assert.equal(r.total,data.seconds);
+  assert.equal(r.rank,1+speed.filter(v=>v.total<r.total).length);
+  if(i)assert(r.total>=speed[i-1].total);
+  assert(Math.abs(data.seconds*data.fields_per_s-1024)<1e-8);
+  assert.equal(1024%data.batch,0);
+  assert(data.streams>0&&data.streams*data.batch<=1024);
+  assert(data.reserved_MiB>0&&data.eager_rms<=1e-5&&data.eager_max_abs<=1e-4);
+  assert(data.error>=0&&data.error<=2.000002);
+  assert(Number.isInteger(data.agree)&&data.agree>=0&&data.agree<=1024);
+  assert(Math.abs(data.mean_mx)<1.00001);
+  const row=csv[i+1].split(',');
+  assert.equal(+row[0],r.rank);
+  assert.equal(row[1],r.name);
+  assert.equal(+row[2],r.total);
+  if(data.operator){
+    const op=data.operator;
+    assert(op.base>0&&op.optimized>0&&op.exact);
+    for(const [times,v] of [[op.control_trials,op.base],[op.candidate_trials,op.optimized]]){
+      assert.equal(times.length,3);
+      assert.equal([...times].sort((a,b)=>a-b)[1],v);
+    }
+  }
 }
-assert.equal(speed.filter(r=>r.rank===1).length,2);
-for(const r of speed)assert.equal(r.rank,1+speed.filter(t=>+t.total.toFixed(2)>+r.total.toFixed(2)).length);
+assert.deepEqual(publicRanks({},'speed'),speed);
 for(const r of quality) {
   const physical = keys.filter(k=>k!=='cost');
   const target = physical.reduce((s,k)=>s+r.scores[k]*scoreConfig[k],0)/(100-scoreConfig.cost);
@@ -65,8 +89,8 @@ for(const r of quality) {
 const before=JSON.stringify({speed,quality});
 for(const n of labels){
   for(const k of scoreRules.groups.cost.flat()){
-    if(k!==latency&&k!==throughput)measuredRuns[n][k]=0;
+    measuredRuns[n][k]=0;
   }
 }
 assert.equal(JSON.stringify({speed:publicRanks(scoreConfig,'speed'),quality:publicRanks(scoreConfig,'quality')}),before);
-console.log('Verified the independent 5 ns and physical leaderboards.');
+console.log('Verified the independent 1,024 × 10 ns and physical leaderboards.');

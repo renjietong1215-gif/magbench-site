@@ -19,6 +19,34 @@ from torch.nn import functional as F
 _MU0 = 4e-7 * math.pi
 
 
+def current_map(x, params, shape=None):
+    """Signed current in units of 1.5e12 A/m², sampled at grid cell centres."""
+    h, w = x.shape[-2:] if shape is None else shape
+    current = params.get("J_A_m2", 0.)
+    if not current:
+        return x.new_zeros((h, w))
+    dx, dy, _ = params["cell_m"]
+    half_width = params["mask_halfwidth_m"]
+    cols = (torch.arange(w, dtype=x.dtype, device=x.device) + 0.5 - w/2) * dx
+    rows = (torch.arange(h, dtype=x.dtype, device=x.device) + 0.5 - h/2) * dy
+    ix = (cols - params["mask_x_m"]).abs() < half_width
+    iy = (rows - params["mask_y_m"]).abs() < half_width
+    return (-params["fixed_py"] * x.new_tensor(current) / 1.5e12) * (iy[:, None] & ix)
+
+
+def _spin_transfer(u, alpha):
+    """Damping-like y-polarized torque with the Gilbert correction."""
+    x, y, z = u.unbind(dim=1)
+    return torch.stack((y * x + alpha * z, -(x * x + z * z), y * z - alpha * x), dim=1)
+
+
+def _drive(m, p):
+    """Convert the signed current density to a local torque coefficient in tesla."""
+    polarization, dz, ms = m.new_tensor([p["polarization"], p["cell_m"][2], p["Ms_A_m"]])
+    gain = 1.5e12 * (1.054571817e-34 / 1.602176634e-19) * polarization / (2 * dz * ms)
+    return current_map(m, p) * gain
+
+
 class _Operator(nn.Module):
     def __init__(self):
         super().__init__()
@@ -123,6 +151,11 @@ def _integrate(net, m, p, time_ps, rng):
     diagonal = diagonal[None, :, None, None]
     sigma = math.sqrt(2 * alpha * 1.380649e-23 * p["temperature_K"] /
                       (ms * dx * dy * dz * gamma * dt))
+    drive = None
+    if p.get("J_A_m2", 0.):
+        if single or wall:
+            raise ValueError("A localized current requires an open film")
+        drive = _drive(m, p)
     if wall:
         # This panel is uniform along its periodic axis. Its y differences vanish.
         if (m - m[:, :, :1]).abs().max() >= 1e-6:
@@ -149,7 +182,10 @@ def _integrate(net, m, p, time_ps, rng):
             field += cx * (pad[:, :, 1:-1, 2:] + pad[:, :, 1:-1, :-2] - 2 * u)
             field += cy * (pad[:, :, 2:, 1:-1] + pad[:, :, :-2, 1:-1] - 2 * u)
         torque = torch.linalg.cross(u, field, dim=1)
-        return prefactor * (torque + alpha * torch.linalg.cross(u, torque, dim=1))
+        rhs = torque + alpha * torch.linalg.cross(u, torque, dim=1)
+        if drive is not None:
+            rhs = rhs - drive * _spin_transfer(u, alpha)
+        return prefactor * rhs
 
     for start in range(0, count, refresh):
         length = min(refresh, count - start)

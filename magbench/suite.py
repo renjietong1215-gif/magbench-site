@@ -1,4 +1,4 @@
-"""Local evaluation of magnetization models across six dimensions."""
+"""Six benchmark dimensions and a separate local current-pulse workload."""
 
 from hashlib import sha256
 from statistics import median
@@ -7,12 +7,13 @@ from time import perf_counter_ns
 import numpy as np
 
 from . import evaluate as evaluate_physics
-from . import film, generalization, texture, thermal, wall
+from . import film, generalization, pulse, texture, thermal, wall
 from .core import SYSTEMS, VERSION as PHYSICS_VERSION, checked, summarize
 
 
 VERSION = "MagBench-P2-v1"
 DIMENSIONS = ("physics", "texture", "symmetry", "thermal", "generalization", "cost")
+DIMENSION_CHOICES = (*DIMENSIONS, "all", "pulse")
 _TEXTURE = ("mean_error", "excess", "zero_response", "amplitude")
 _SYMMETRY = ("mirror", "resolved", "both", "one", "neither", "unresolved",
              "dual_accuracy", "mean_accuracy", "coverage")
@@ -54,7 +55,7 @@ def evaluate(predict, *, name="My model", dimension="all", system=None, stochast
     if dimension == "physics":
         return evaluate_physics(predict, name=name, system="all" if system is None else system,
                                 stochastic=stochastic)
-    if dimension not in (*DIMENSIONS, "all"):
+    if dimension not in DIMENSION_CHOICES:
         raise ValueError(f"Unknown dimension {dimension}")
     if system is not None:
         raise ValueError("--system is only valid with --dimension physics")
@@ -91,4 +92,6 @@ def evaluate(predict, *, name="My model", dimension="all", system=None, stochast
         reports["generalization"] = generalization.evaluate(call)
     if "cost" in selected:
         reports["cost"] = _cost(call)
+    if "pulse" in selected:
+        reports["pulse"] = pulse.evaluate(call)
     return dict(protocol=VERSION, model=name, dimensions=reports)

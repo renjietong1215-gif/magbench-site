@@ -113,12 +113,14 @@ def _dynamics(weights, controls, alpha):
     return velocity
 
 
-def forecast(x, params, features, time_ps, rng, samples, path):
+def forecast(x, params, features, time_ps, rng, samples, path, current):
     """Return raw endpoints on the input grid. The public adapter supplies SI features."""
     weights = _load(path, x.device)
     initial = _encode(x.expand(1, 3, 32, 128).contiguous(), weights)
-    controls = _mlp(F.pad(features[:23], (0, 1)).expand(1, initial.size(1), 24),
-                    weights, "condmap")
+    # Each latent site sees the average signed current over its footprint.
+    j = F.adaptive_avg_pool2d(current[None, None], (1, initial.size(1)))
+    physical = features[:23].expand(1, initial.size(1), 23)
+    controls = _mlp(torch.cat((physical, j.view(1, -1, 1)), dim=-1), weights, "condmap")
     alpha = x.new_tensor(params["alpha"])
     velocity = _dynamics(weights, controls[:, 1:-1], alpha)
     steps = max(1, math.ceil(time_ps / 500.001))

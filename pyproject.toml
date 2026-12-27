@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "magbench-mb9"
-version = "1.1.0"
+version = "1.2.0"
 description = "MagBench evaluation of magnetization dynamics across six dimensions"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,6 +23,7 @@ packages = ["magbench", "magbench.data"]
 [tool.setuptools.package-data]
 magbench = [
     "data/film.npz",
+    "data/pulse.npz",
     "data/wall.npz",
     "data/texture.npz",
     "data/thermal.npz",
