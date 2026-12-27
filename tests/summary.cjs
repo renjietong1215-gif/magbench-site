@@ -20,7 +20,7 @@ for(const rows of [speed,errors]){
   assert.deepEqual(Array.from(rows,r=>r.name).sort(),models);
   for(const r of rows){
     assert.equal(r.grid,256);
-    assert([32,64].includes(r.fp));
+    assert(r.name==='FLARE' ? r.fp===16 : [32,64].includes(r.fp));
     assert(Number.isInteger(r.complete) && r.complete>=0);
     assert(Number.isInteger(r.tail) && r.tail>0);
     assert(r.share>=0 && r.share<=1);
@@ -42,7 +42,7 @@ for(let i=1;i<models.length;i++){
   assert(speed[i-1].throughput>=speed[i].throughput);
   assert((errors[i-1].angle??Infinity)<=(errors[i].angle??Infinity));
 }
-for(const [name,throughput,error] of [['AD','976.58','22.76'],['FLARE','115.26','18.34']]){
+for(const [name,throughput,error] of [['AD','976.58','22.76'],['FNO','7188.96','25.06'],['U-Net','2221.34','20.76']]){
   const r=speed.find(r=>r.name===name);
   assert.equal(r.throughput.toFixed(2),throughput);
   assert.equal(r.angle.toFixed(2),error);
@@ -65,6 +65,17 @@ for(chinese of [false,true]){
     for(const r of speed){
       context.showSummaryRow(r);
       assert.equal(modal.title,r.name);
+      if(['FNO','U-Net'].includes(r.name)){
+        assert.match(modal.html,/1 ns/);
+        assert.match(modal.html,chinese?/11 次/:/11 network calls/);
+        assert.match(modal.html,r.name==='FNO'?/38,812.22/:/12,150.75/);
+      }
+      if(r.name==='FLARE'){
+        assert.match(modal.html,/Ralston/);
+        assert.match(modal.html,/FP16 \/ FP32/);
+        assert.equal(r.draws,5);
+        assert.equal(r.angle.toFixed(2),'18.22');
+      }
       assert(modal.html.includes(context.window.methodInfo[r.key].paper));
       assert(modal.html.includes(r.throughput.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})));
       if(r.angle!=null)assert(modal.html.includes(r.angle.toFixed(2)+'%'));
@@ -75,12 +86,14 @@ for(chinese of [false,true]){
 }
 const csv = [['method','grid','precision','batch','completed_60s','last_batch','progress_fraction',
   'progress_basis','trajectories_per_60s','throughput_rank','test_conditions','predictions_per_condition',
-  'references_per_condition','mean_angle_deg','mean_angle_pct','error_rank']];
+  'references_per_condition','mean_angle_deg','mean_angle_pct','error_rank','inference_protocol','network_calls_10ns']];
 for(const r of speed){
-  csv.push([r.name,'256x256','FP'+r.fp,r.batch,r.complete,r.tail,r.share,
+  csv.push([r.name,'256x256',r.fp===16?'FP16/FP32':'FP'+r.fp,r.batch,r.complete,r.tail,r.share,
     r.interval?'step_interval_midpoint':'wall_time',r.throughput.toFixed(8),r.rank,
     r.angle==null?'':100,r.draws,r.angle==null?'':5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
-    errors.find(v=>r.name===v.name).rank]);
+    errors.find(v=>r.name===v.name).rank,
+    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase'})[r.name],
+    ({'FNO':11,'U-Net':11,'FLARE':28})[r.name]]);
 }
 const expected=csv.map(row=>row.join(',')).join('\n')+'\n';
 const file='downloads/summary.csv';

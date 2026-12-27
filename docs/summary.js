@@ -6,11 +6,11 @@ const methodName = key => ({
 })[key] || key;
 
 const summaryRows = [
-  {key:'FNO', grid:256, fp:64, batch:32, complete:38808, tail:8, share:0.5272827626049146, degrees:43.344930539195204, draws:1},
-  {key:'U-Net', grid:256, fp:64, batch:64, complete:12144, tail:8, share:0.843757147105217, degrees:33.327943196917545, draws:1},
+  {key:'FNO', grid:256, fp:64, batch:32, complete:7184, tail:8, share:0.6204856693333266, degrees:45.10048552849492, draws:1},
+  {key:'U-Net', grid:256, fp:64, batch:64, complete:2216, tail:8, share:0.6679392803951709, degrees:37.36932300614247, draws:1},
+  {key:'FLARE', grid:256, fp:16, batch:64, complete:1442, tail:1, share:0.05528454748990225, degrees:32.79073209934553, draws:5},
   {key:'Schaffer–Exl AD', grid:256, fp:64, batch:128, complete:976, tail:1, share:0.5788334927331197, degrees:40.96663517707335, draws:1},
   {key:'DPOT-Ti', grid:256, fp:64, batch:32, complete:758, tail:1, share:0.6042539162112961, degrees:34.262169601869495, draws:1},
-  {key:'FLARE', grid:256, fp:32, batch:8, complete:115, tail:1, share:0.2563889799343374, degrees:33.01770194088859, draws:5},
   {key:'CNO-FM', grid:256, fp:64, batch:16, complete:108, tail:1, share:0.9176938028255427, degrees:51.45332906885586, draws:1},
   {key:'NeuralMAG', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0172, interval:[0.54784,0.55296]},
   {key:'MagneX', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0164, interval:[0.52224,0.52736]}
@@ -35,6 +35,8 @@ function summaryRules() {
     '在单张 H200 上重复使用首个测试条件的 256 × 256 初态和电流脉冲，撤流后继续演化。每条轨迹只把 10 ns 时的完整磁化场传回主机。预热后计时 60 秒，含传输与同步。')}</p>
     <p>${t('Equivalent trajectories count completed fields plus the fraction of the final batch inside the window. For the two solvers that finish no fields in 60 s, we estimate progress from the midpoint of a 16-step polling interval.',
     '等效轨迹数为完整交付数加上尾批按时间比例折算的条数。两种求解器在 60 秒内没有交付完整终态，每 16 步记录一次进度，取截止时所在区间的中点折算。')}</p>
+    <p>${t('FNO and U-Net advance in 1 ns windows, splitting the first at pulse shutoff. Their 10 ns runs use 11 network calls. Each call starts from the previous prediction. FLARE uses independent noise for each trajectory and segment. Repeating a deterministic prediction measures throughput only.',
+    'FNO 和 U-Net 每 1 ns 接续一次，在首个区间内按实际撤流时刻再切分。10 ns 共调用 11 次网络，每次接上一段的预测场。FLARE 每条轨迹的两段均独立抽取噪声。确定性模型重复计算同一输入只用于测速。')}</p>
     <h3>${summaryTitle('angle')} ↓</h3>
     <p>${t('Dataset A has 100 test conditions with five thermal reference fields each. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns. The 10 ns run measures throughput only.',
     'Dataset A 测试集有 100 组条件，每组 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。10 ns 任务只用于测速。')}</p>
@@ -47,12 +49,12 @@ function showSummaryRow(r) {
   const note = {
     'AD':t('AD integrates the latent dynamics with adaptive Tsit5 steps. Relative tolerance is 10⁻⁷ and absolute tolerance is 10⁻⁹.',
       'AD 用 Tsit5 自适应步长积分潜空间动力学，相对容差为 10⁻⁷，绝对容差为 10⁻⁹。'),
-    'FLARE':t('FLARE samples the magnetization field at the requested endpoint using flow matching.',
-      'FLARE 通过流匹配对指定时刻的磁化场进行采样。'),
-    'FNO':t('The Fourier operator predicts the pulse and relaxation endpoints. The inverse Fourier transform enforces conjugate symmetry. The timing run extends relaxation beyond the 3.5 ns training interval.',
-      '傅里叶算子分别预测通电末和撤流末的磁化场，逆变换前校正频谱的共轭对称性。测速时的撤流时长超过训练时的 3.5 ns。'),
-    'U-Net':t('U-Net predicts the pulse endpoint and uses it to predict the field after relaxation. The timing run extends relaxation beyond the 3.5 ns training interval.',
-      'U-Net 先预测通电结束时的磁化场，再以此为初态预测撤流后的磁化场。测速时的撤流时长超过训练时的 3.5 ns。'),
+    'FLARE':t('FLARE samples two rotation fields by flow matching. During the pulse and again after shutoff, seven second-order Ralston steps call the velocity network 14 times. The two segments use independent noise. The validation split determined the sampler with weights held fixed. FP16 autocast, fused normalization and CUDA Graphs accelerate the network. Integration and field delivery use FP32.',
+      'FLARE 通过流匹配分别采样通电和撤流两段的旋转场。每段用二阶 Ralston 法积分 7 步，调用速度场网络 14 次，两段使用独立噪声。采样设置在验证集上选定，模型权重冻结。网络采用 FP16 混合精度、融合归一化算子和 CUDA Graph 加速。积分和磁化场回传使用 FP32。'),
+    'FNO':t('FNO predicts the field at each window boundary. It enforces conjugate symmetry before the real inverse Fourier transform.',
+      'FNO 预测每个时间区间末的磁化场。实数逆傅里叶变换前，先校正频谱的共轭对称性。'),
+    'U-Net':t('U-Net directly predicts one field per interval from the preceding field, physical controls and interval duration.',
+      'U-Net 每次根据上一段的磁化场、物理条件和本段时长，直接预测本段终态。'),
     'DPOT':t('DPOT is fine-tuned on 256 × 256 fields with 8 × 8 patches. Only its positional embedding is interpolated to 32 × 32. The ten-frame history continues across pulse shutoff. Each segment ends with a shorter step when needed.',
       'DPOT 在 256 × 256 全场上微调，按 8 × 8 分块，仅对位置编码插值。撤流时保留十帧历史，每段不足 250 ps 的余量按实际时长推进。'),
     'CNO':t('CNO processes the 256 × 256 field directly. Each level doubles its spatial dimensions relative to training at 128 × 128. The filters, sampling ratios and learned weights stay fixed.',
@@ -62,6 +64,11 @@ function showSummaryRow(r) {
     'MagneX':t('A learned demagnetization operator supplies the field during RK4 integration.',
       '在 RK4 积分过程中，用训练好的退磁算子计算退磁场。')
   }[r.name];
+  const direct = {FNO:['38,812.22','24.08%'],'U-Net':['12,150.75','18.52%']}[r.name];
+  const roll = direct ? `<p>${t('The 10 ns run uses ten consecutive 1 ns windows. The first splits at current shutoff, giving 11 network calls. Each prediction feeds the next call. Only the last field returns to the host. Accuracy follows the same schedule with a shorter last interval if needed.',
+    '10 ns 分成连续 10 个 1 ns 区间。首个区间在撤流时分成两段，共调用网络 11 次。每次接入自己的预测，只回传最后一帧。测试集沿用相同分段规则，末段按剩余时长计算。')}</p>
+    <p>${t(`The training target was 3.5 ns after shutoff. With the same weights and just two calls, one per physical phase, throughput was ${direct[0]} per 60 s and test error was ${direct[1]}. The 10 ns timing in that comparison extrapolated beyond the trained relaxation time.`,
+    `训练目标是撤流 3.5 ns 后的场。使用相同权重、通电和撤流各预测一次时，60 秒吞吐量为 ${direct[0]}，测试集角误差为 ${direct[1]}。该对照在 10 ns 测速时需要外推到更长的撤流时间。`)}</p>` : '';
   const progress = r.interval ? t(
     `No full field returned by 60 s. The 16-step polling interval bounds the equivalent count between ${r.interval.join(' and ')}.`,
     `60 秒内完整交付 0 条。按每 16 步的进度记录，等效轨迹数介于 ${r.interval.join(' 与 ')} 之间。`)
@@ -72,10 +79,10 @@ function showSummaryRow(r) {
     `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${t(
       `Each of the 100 conditions contributes ${r.draws} × 5 prediction–reference pairs. The fields are read out 3.5 ns after the pulse ends.`,
       `100 组条件等权。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
-  pop(r.name,`<p>${note} ${methodPaper(r.key)}</p>
+  pop(r.name,`<p>${note} ${methodPaper(r.key)}</p>${roll}
     <h3>${summaryTitle('throughput')}</h3>
     <div class="formula">${r.complete.toLocaleString('en-US')} + ${r.tail} × ${(r.share*100).toFixed(4)}% ≈ ${formatCount(r.throughput)}</div>
-    <p>${progress} ${t('Batch size','主批量')} ${r.batch} · FP${r.fp}</p>
+    <p>${progress} ${t('Batch size','主批量')} ${r.batch} · ${r.fp===16?'FP16 / FP32':'FP'+r.fp}</p>
     <h3>${summaryTitle('angle')}</h3>${accuracy}
     <button class="text-link" data-summary-rules>${icon('info',16)} ${t('Measurement details','查看测量方法')}</button>`,
     `1 × H200 · ${r.grid} × ${r.grid}`);
@@ -100,8 +107,8 @@ function summaryTable() {
     <thead><tr><th scope="col"><span class="position">#</span>${t('Method','方法')}</th>${head('throughput')}${head('angle')}</tr></thead>
     <tbody>${rows.map(row).join('')}</tbody></table></div>`;
   $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${t(
-    'The final batch is prorated. ≈ marks estimates based on solver progress with no complete field returned. Missing errors are excluded from the error ranking.',
-    '尾批按比例折算。≈ 表示在 60 秒内未交付完整终态，按求解进度估算。角误差缺测的方法不参与误差排名。')}
+    'FNO and U-Net use 1 ns windows. Repeated deterministic evaluations count toward throughput. The last batch is prorated. ≈ indicates solver progress without a complete field. Missing errors are unranked.',
+    'FNO 和 U-Net 按 1 ns 分段接续。确定性模型的重复推理计入吞吐量。尾批按比例折算，≈ 表示仅按求解进度估算。缺测项不参与该列排名。')}
     <a href="#protocol">${label('protocol')}</a></p></div>`;
 }
 document.addEventListener('click',e=>{
