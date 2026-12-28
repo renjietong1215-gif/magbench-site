@@ -35,7 +35,7 @@ function weightList(n){
  }).join('')}</div>`;
 }
 function weightPage(){
- return lead(t('Reference weights','参考权重'),t('These PyTorch weights reproduce the P2 v2 measurements. The 256 × 256 summary uses separate model configurations. Select a method and system to download its state dictionary.','这些权重对应 P2 v2 分项评测。256 × 256 首页榜单使用单独的模型配置。请选择方法和物理体系，下载对应的 PyTorch 状态字典。'))+
+ return lead(t('Reference weights','参考权重'),t('Select a method and system to download the PyTorch state dictionary.','请选择方法和物理体系，下载对应的 PyTorch 状态字典。'))+
  `<div class="actions"><a class="btn" href="downloads/weights.json" download>${icon('file')}${t('Manifest','文件清单')} · JSON</a>
  <a class="btn" href="${release()}SHA256SUMS">${icon('download')}SHA256SUMS</a><a href="NOTICES.txt">${t('Notices','版权声明')}</a></div>
  <div class="weight-list">${names.map((n,i)=>`<section><div class="method-line"><button class="model-link" data-run="${i}">${methodName(n)} ${icon('more',15)}</button>${methodPaper(n)}</div>
@@ -65,7 +65,7 @@ function showRun(n,onlyWeights=false){
  const files=`<h3>${label('weights')}</h3>${weightList(n)}<a href="#weights" data-close>${t('Download guide and checksums','下载说明及校验值')} →</a>`;
  const measurements=`<h3>${t('Measurements','实测指标')}</h3>
  <div class="metric-links">${physical.map(d=>`<button class="local-item" data-part="${d}" data-idx="${names.indexOf(n)}">${dimTitle(d)} ↗</button>`).join('')}</div>`;
- pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+measurements:measurements+files}`, t('Evaluation kit · P2 v2','独立评测包 · P2 v2'));
+ pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+measurements:measurements+files}`);
 }
 function showMetric(k,n=null,local=null){
  const q=metricBook()[k],d=q.d;
@@ -93,8 +93,7 @@ function legacyNote(){
  return t('The 0.5 and 5 ns measurements are historical diagnostics. They do not affect rankings.','0.5 和 5 ns 数据为历史测试，均不影响排名。');
 }
 function overviewInfo(){
- return `<p>${rubric()}</p>${physical.map(d=>`<h3><a href="#rank-${d}" data-close>${dimTitle(d)} ↗</a></h3><p>${dimText(d)}</p>`).join('')}
- <p>${t('The P2 v2 evaluation uses a fixed checkpoint for each model and system. Its film grid is 128 × 32. The 256 × 256 summary uses separate checkpoints and inference settings.','P2 v2 分项评测对每个模型和体系固定一份权重，薄膜网格为 128 × 32。首页 256 × 256 测试另有权重和推理配置。')}</p>`;
+ return `<p>${rubric()}</p>${physical.map(d=>`<h3><a href="#rank-${d}" data-close>${dimTitle(d)} ↗</a></h3><p>${dimText(d)}</p>`).join('')}`;
 }
 function validateLocal(input){
  const fail=()=>{throw Error(t('Invalid MagBench report.','这份报告未通过格式校验。'))};

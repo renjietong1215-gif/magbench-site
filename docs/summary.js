@@ -71,12 +71,6 @@ function showSummaryRow(r) {
     `60 秒内完整交付 0 条。按每 16 步的进度记录，等效轨迹数介于 ${r.interval.join(' 与 ')} 之间。`)
     : t('The final batch counts in proportion to its time inside the 60 s window.',
         '最后一批按落在 60 秒窗口内的耗时比例折算。');
-  const timingNote = {
-    NeuralMAG:t('Timing predates the axis correction in the demagnetization operator. The angular error uses the corrected operator.',
-      '吞吐量测于退磁算子空间轴修正前，角误差测于修正后。'),
-    MagneX:t('Timing predates the spectral projection before the inverse FFT. The angular error uses the corrected operator.',
-      '吞吐量测于逆傅里叶变换的频谱投影修正前，角误差测于修正后。')
-  }[r.name];
   const accuracy = `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${t(
       `We evaluated ${r.conditions} test ${r.conditions===1?"condition":"conditions"}. Each condition contributes ${r.draws} × 5 prediction–reference pairs. Fields are read out 3.5 ns after pulse shutoff.`,
       `共测 ${r.conditions} 组条件。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
@@ -84,7 +78,6 @@ function showSummaryRow(r) {
     <h3>${summaryTitle('throughput')}</h3>
     <div class="formula">${r.complete.toLocaleString('en-US')} + ${r.tail} × ${(r.share*100).toFixed(4)}% ≈ ${formatCount(r.throughput)}</div>
     <p>${progress} ${t('Batch size','主批量')} ${r.batch} · ${r.fp===16?'FP16 / FP32':'FP'+r.fp}</p>
-    ${timingNote ? `<p>${timingNote}</p>` : ''}
     <h3>${summaryTitle('angle')}</h3>${accuracy}
     ${r.name==='AD' ? `<h3>${t('Separate check · 12 local pulses','独立复测 · 12 组局域脉冲')}</h3>
     <p>${t('The same AD weights were evaluated on one initial field with local pulses at four sites. Each condition pairs one prediction with 300 MuMax3 reference fields. This check is separate from the leaderboard.',
