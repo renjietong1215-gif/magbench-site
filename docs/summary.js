@@ -36,13 +36,11 @@ function summaryRules() {
     '在单张 H200 上重复使用首个测试条件的 256 × 256 初态和电流脉冲，撤流后继续演化。每条轨迹只把 10 ns 时的完整磁化场传回主机。预热后计时 60 秒，含传输与同步。')}</p>
     <p>${t('Equivalent trajectories count completed fields plus the fraction of the final batch inside the window. For the two solvers that finish no fields in 60 s, we estimate progress from the midpoint of a 16-step polling interval.',
     '等效轨迹数为完整交付数加上尾批按时间比例折算的条数。两种求解器在 60 秒内没有交付完整终态，每 16 步记录一次进度，取截止时所在区间的中点折算。')}</p>
-    <p>${t('FNO and U-Net advance in 1 ns windows, splitting the first at pulse shutoff. Their 10 ns runs use 11 network calls. Each call starts from the previous prediction. FLARE uses independent noise for each trajectory and segment. Repeating a deterministic prediction measures throughput only.',
-    'FNO 和 U-Net 每 1 ns 接续一次，在首个区间内按实际撤流时刻再切分。10 ns 共调用 11 次网络，每次接上一段的预测场。FLARE 每条轨迹的两段均独立抽取噪声。确定性模型重复计算同一输入只用于测速。')}</p>
     <h3>${summaryTitle('angle')} ↓</h3>
     <p>${t('Dataset A has 100 test conditions with five thermal reference fields each. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns. The 10 ns run measures throughput only.',
     'Dataset A 测试集有 100 组条件，每组 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。10 ns 任务只用于测速。')}</p>
-    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then average equally over the conditions measured for each method. Divide the mean angle by 180° and express it as a percentage. All eight methods are ranked by this mean. NeuralMAG and MagneX cover the first condition only, with one thermal prediction each. The other six methods cover all 100 conditions.',
-    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对各方法已测的条件等权平均。平均夹角除以 180°，用百分数表示。八种方法按实测均值从低到高排名。NeuralMAG 和 MagneX 各测了首个条件的一条热轨迹，其余六种方法均覆盖 100 组条件。')}</p>`;
+    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then average equally over the conditions measured for each method. Divide the mean angle by 180° and express it as a percentage. All eight methods are ranked by this mean.',
+    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对各方法已测的条件等权平均。平均夹角除以 180°，用百分数表示。八种方法按实测均值从低到高排名。')}</p>`;
 }
 
 const formatCount = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
