@@ -1,6 +1,6 @@
 # MagBench
 
-[Leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-summary) · [Summary CSV](docs/downloads/summary.csv) · [Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
+[Leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-summary) · [Summary CSV](docs/downloads/summary.csv) · [Physical performance](PROTOCOL.md#leaderboard-scoring) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
 
 MagBench compares predictions of magnetization dynamics. The [homepage](https://renjietong1215-gif.github.io/magbench-site/#home) lists AD, FLARE, FNO, U-Net, DPOT, CNO, NeuralMAG and MagneX on a 256 × 256 grid. The [table](https://renjietong1215-gif.github.io/magbench-site/#leaderboard) sorts by equivalent throughput in 60 seconds on a single NVIDIA H200, highest first. Select test-set angular error to rank measured results from lowest to highest.
 
@@ -120,7 +120,7 @@ python tools/flare_pulse.py --batch 128 --streams 4 --graph --variant fuse --out
 Choose **Load results** in [Get started](https://renjietong1215-gif.github.io/magbench-site/#start) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser and leave all published ranks unchanged.
 
 - **Compute** shows latency, throughput, memory use and field error. These diagnostics do not affect the physical ranking.
-- **[Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality)** combines physics, spin texture, symmetry, thermal fluctuations and generalization. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#leaderboard-scoring) for the five weights, metric groups and handling of ties.
+- **[Physical performance](PROTOCOL.md#leaderboard-scoring)** combines physics, spin texture, symmetry, thermal fluctuations and generalization. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#leaderboard-scoring) for the five weights, metric groups and handling of ties.
 
 The local kit is an open self-test. Its inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
 

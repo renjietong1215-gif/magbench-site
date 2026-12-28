@@ -7,7 +7,7 @@ const qualityRanks=window.publicRanks(cfg,'quality');
 const runs=window.measuredRuns, names=Object.keys(runs);
 const totals=Object.fromEntries(qualityRanks.map(r=>[r.name,{quality:r.total,...r.scores}]));
 const dimTitle=d=>({
- summary:t('Speed and error','速度与误差'),quality:t('Physical performance','物理表现榜'),physics:t('Physics','物理一致性'),
+ summary:t('Speed and error','速度与误差'),quality:t('Physical score','物理表现分'),physics:t('Physics','物理一致性'),
  texture:t('Spin texture','自旋纹理'),symmetry:t('Symmetry','对称性'),thermal:t('Thermal','热涨落'),
  generalization:t('Generalization','跨条件泛化'),cost:t('Compute','计算成本'),controls:t('Controls','对照基线')
 })[d];
@@ -22,7 +22,7 @@ function dimText(d){
   })[d];
 }
 function rubric(){
- return t('Physical performance ranks five dimensions separately. On each physical metric, compare the eight models at the displayed precision. Average tied places and award 100 × (8 − place) / 7 points. Combine the five scores with the weights below.','物理表现榜独立汇总五个维度。每项物理指标按展示精度排列八个模型，并列取所占名次的平均值，单项相对分为 100 × (8 − 平均名次) / 7。五维得分按下列权重汇总。');
+ return t('The physical score combines five dimensions. On each physical metric, compare the eight models at the displayed precision. Average tied places and award 100 × (8 − place) / 7 points. Combine the five scores with the weights below.','物理表现分由五个维度加权计算。每项物理指标按展示精度排列八个模型，并列取所占名次的平均值，单项相对分为 100 × (8 − 平均名次) / 7。五维得分按下列权重汇总。');
 }
 function metricBook(){
  const book={};

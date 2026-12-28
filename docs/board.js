@@ -14,7 +14,6 @@ function fmtValue(k,v){
 }
 function groupKeys(d){
  if(d==='summary')return ['throughput','angle'];
- if(d==='quality')return ['quality',...physical];
  if(d==='controls'||d==='physics')return Array.from({length:9},(_,i)=>(passMode?'passG':'G')+(i+1));
  return metricsOf(d).map(v=>v.key);
 }
@@ -75,7 +74,7 @@ function showRun(n,onlyWeights=false){
  <div class="stat-list"><div><span>${t('Dimension','维度')}</span><span>${t('Points × weight','得分 × 权重')}</span><span>${t('Contribution','贡献')}</span></div>
  ${physical.map(d=>`<button data-part="${d}" data-idx="${names.indexOf(n)}"><span>${dimTitle(d)}</span><b>${number(row[d])} × ${shareLabel(d)}</b><em>${number(row[d]*qualityShare(d)/100)} ›</em></button>`).join('')}</div>
  <p>${t('Select a dimension to inspect its measurements. Contributions use unrounded scores.','点击维度查看实测指标。各项贡献按未舍入分数计算。')}</p>`;
- pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+stats:stats+files}`,dimTitle('quality')+' #'+qualityRanks.find(r=>r.name===n).rank);
+ pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+stats:stats+files}`,dimTitle('quality'));
 }
 function showMetric(k,n=null,local=null){
  const q=metricBook()[k],d=q.d;
@@ -137,39 +136,43 @@ function home(){
 }
 function boardHeader(){
  const summary=view==='summary',csv=view==='controls'?'baselines':view;
- const tabs={summary:'chart',quality:'spin'};
+ const tabs=['summary',...physical];
  return `<div class="section-head"><h2>${label('home')}<button ${summary?'data-summary-rules':'data-rules'} class="question" aria-label="${label('protocol')}">${icon('info',19)}</button></h2>
   <div class="actions"><button class="btn small" data-import title="${t('Load local evaluation results','导入本地评测结果')}">${icon('import',16)}${t('Load results','导入结果')}</button>
-  ${view==='quality'?`<button class="btn small" data-export>${icon('download',16)}${t('Export CSV','导出 CSV')}</button>`:`<a class="btn small" download href="downloads/${csv}.csv">${icon('download',16)}${t('Export CSV','导出 CSV')}</a>`}</div></div>
-  <div class="boards">${Object.entries(tabs).map(([d,symbol])=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${icon(symbol,18)}${dimTitle(d)}</a>`).join('')}</div>`;
+  <a class="btn small" download href="downloads/${csv}.csv">${icon('download',16)}${t('Export CSV','导出 CSV')}</a></div></div>
+  <div class="boards">${tabs.map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="page"':''}>${d==='summary'?icon('chart',18):''}${dimTitle(d)}</a>`).join('')}</div>`;
+}
+function revealTab(){
+ const bar=$('board-top').querySelector('.boards'),active=bar.querySelector('[aria-current]');
+ if(!active)return;
+ const x=active.getBoundingClientRect(),b=bar.getBoundingClientRect();
+ if(x.right>b.right)bar.scrollLeft+=x.right-b.right+14;
 }
 function table(){
  const cols=groupKeys(view);
  if(!cols.includes(sortKey))sortKey=cols[0];
- const visibleDims=view==='summary'||view==='cost'?dims:physical;
- const dimensions=`<div class="filters dim-tabs">${[...visibleDims,'controls'].map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${dimTitle(d)}</a>`).join('')}</div>`;
  if(view==='summary'){
   $('board-top').innerHTML=boardHeader()+`
    <div class="rank-caption summary-caption"><div><b>${t('One H200','单张 H200')} · 256 × 256</b>
    <button class="text-link" data-summary-rules>${icon('info',15)} ${t('Measurement details','测量方法')}</button></div>
    <span>${t('Select a column to rank · Select a method for details','点击列名排序，点击方法查看详情')}</span></div>`;
-  $('more-tests').innerHTML=`<h3>${t('Explore the six dimensions','查看六维评测')}</h3>${dimensions}`;
+  revealTab();
   return summaryTable();
  }
- $('more-tests').innerHTML='';
- const overview=view==='quality',controls=view==='controls',book=metricBook();
+ const controls=view==='controls',book=metricBook();
  const order=controls?[]:view==='cost'?names.map(n=>({n,rank:''})):sortedRows(sortKey);
  const modeSwitch=controls||view==='physics';
- $('board-top').innerHTML=boardHeader()+dimensions+`
-  <div class="rank-caption"><div>${controls?t('Five analytical and numerical controls · Unranked','五个解析与数值对照 · 不参与排名'):view==='cost'?dimTitle('cost'):`${t('Ranked by','排名依据')} <b>${sortKey==='quality'?t('Physics score','物理表现分'):displayTitle(sortKey)} ${direction(sortKey)}</b>`}
-  <button class="text-link" ${overview?'data-rules':controls?'data-help="physics"':'data-guide="'+view+'"'}>${icon('info',15)} ${t('How to read this','计分说明')}</button></div>
+ $('board-top').innerHTML=boardHeader()+`
+  <div class="rank-caption"><div>${controls?t('Five analytical and numerical controls · Unranked','五个解析与数值对照 · 不参与排名'):view==='cost'?dimTitle('cost'):`${t('Ranked by','排名依据')} <b>${displayTitle(sortKey)} ${direction(sortKey)}</b>`}
+  <button class="text-link" ${controls?'data-help="physics"':'data-guide="'+view+'"'}>${icon('info',15)} ${t('How to read this','计分说明')}</button></div>
   ${modeSwitch?`<button class="text-link" data-toggle-pass>${passMode?t('View mean scores','查看均分'):t('View pass counts','查看通过数')} ⇄</button>`:
-  view==='cost'?`<span>${legacyNote()}</span>`:!overview?`<label class="metric"><select id="sort-metric" aria-label="${t('Rank by','排名指标')}">${cols.filter(k=>!isNeutral(k)).map(k=>`<option value="${k}" ${k===sortKey?'selected':''}>${displayTitle(k)} ${direction(k)}</option>`).join('')}</select>${icon('down',15)}</label>`:`<span>${t('Five physical dimensions','五个物理维度')}</span>`}</div>`;
+  view==='cost'?`<span>${legacyNote()}</span>`:`<label class="metric"><select id="sort-metric" aria-label="${t('Rank by','排名指标')}">${cols.filter(k=>!isNeutral(k)).map(k=>`<option value="${k}" ${k===sortKey?'selected':''}>${displayTitle(k)} ${direction(k)}</option>`).join('')}</select>${icon('down',15)}</label>`}</div>`;
+ revealTab();
  if($('sort-metric'))$('sort-metric').onchange=e=>{sortKey=e.target.value;table()};
  const header=k=>{
    const m=book[k],a=m?.title.split(' · ');
-   const title=overview?k==='quality'?t('Physics score','物理表现分'):dimTitle(k):m.d==='physics'?a[0]:m.d==='cost'&&a.length>1?a[1]:m.title;
-   const sub=overview?k==='quality'?'100%':shareLabel(k):m.d==='physics'?a[1]:m.d==='cost'&&a.length>1?a[0]:'';
+   const title=m.d==='physics'?a[0]:m.d==='cost'&&a.length>1?a[1]:m.title;
+   const sub=m.d==='physics'?a[1]:m.d==='cost'&&a.length>1?a[0]:'';
    return `<th class="${k===sortKey&&!controls?'active':''}"><button ${controls?'data-case="'+k.at(-1)+'"':m?.neutral?'data-raw="'+k+'"':'data-sort="'+k+'"'}>${title} ${controls?'':direction(k)}${sub?`<small>${sub}</small>`:''}</button></th>`;
  };
  const head=`<thead><tr><th class="pinned">${controls||view==='cost'?'':`<span class="place">#</span>`}${t('Model','模型')}</th>${cols.map(header).join('')}${controls?'':`<th>${label('weights')}</th>`}</tr></thead>`;
@@ -178,8 +181,8 @@ function table(){
   return `<tr><td class="pinned"><button data-run="${idx}" class="model-link">${rank?`<span class="place ${rank===1?'top':''}">${rank}</span>`:''}${methodName(n)}</button></td>${cols.map(k=>{
     const v=raw(n,k);
     const win=!book[k]?.neutral&&sortedRows(k).find(r=>r.n===n).rank===1;
-    const action=k==='quality'?'data-run="'+idx+'"':view==='quality'?'data-part="'+k+'"':'data-raw="'+k+'"';
-    return `<td class="${k===sortKey?'active':''} ${win?'win':''}"><button class="num" ${action} data-idx="${idx}" aria-label="${methodName(n)} · ${displayTitle(k)} · ${fmtValue(k,v)}">${k==='quality'?`<span class="meter"><i style="width:${v}%"></i></span>`:''}${fmtValue(k,v)}</button></td>`;
+    const action='data-raw="'+k+'"';
+    return `<td class="${k===sortKey?'active':''} ${win?'win':''}"><button class="num" ${action} data-idx="${idx}" aria-label="${methodName(n)} · ${displayTitle(k)} · ${fmtValue(k,v)}">${fmtValue(k,v)}</button></td>`;
   }).join('')}<td><button class="weight-button" data-files="${idx}" aria-label="${methodName(n)} · ${label('weights')}">${checkpoints(n).length?icon('download',17):icon('info',16)}</button></td></tr>`;
  };
  const selfRow=(r,i,baseline=false)=>`<tr class="self"><td class="pinned"><button class="model-link" ${baseline?'data-preview="'+r.results[0].gate+'" data-index="'+i+'"':'data-local-info="'+i+'"'}>${esc(r.model)}</button></td>${cols.map(k=>{
@@ -190,24 +193,16 @@ function table(){
  const selected=imported.filter(r=>cols.some(k=>k in r.values));
  const previous=$('score-table').querySelector('.scroll')?.scrollLeft||0;
  $('score-table').innerHTML=`${imported.length?`<div class="locals">${t('Local reports','本地报告')} ${imported.map((r,k)=>`<button data-remove="${k}" title="${t('Remove','移除')}">${esc(r.model)} ${icon('close',16)}</button>`).join('')}</div>`:''}
- <div class="scroll" tabindex="0"><table class="league ${overview?'overall':''}">${head}<tbody>${controls?window.baselines.map((r,i)=>selfRow(r,i,true)).join(''):order.map(rowHtml).join('')}</tbody>
+ <div class="scroll" tabindex="0"><table class="league">${head}<tbody>${controls?window.baselines.map((r,i)=>selfRow(r,i,true)).join(''):order.map(rowHtml).join('')}</tbody>
  ${selected.length?`<tbody><tr><th class="sep" colspan="${cols.length+2}">${t('Self-reported · local hardware · unranked','本地自测 · 硬件不同 · 不参与公开排名')}</th></tr>${selected.map(r=>selfRow(r,imported.indexOf(r))).join('')}</tbody>`:''}</table></div>`;
  const scroll=$('score-table').querySelector('.scroll');
- if(!overview&&!controls){
+ if(!controls){
   const th=scroll.querySelector('th.active'),pinned=scroll.querySelector('.pinned');
   scroll.scrollLeft=previous;
   if(th&&(th.offsetLeft-previous<pinned.offsetWidth||th.offsetLeft-previous+th.offsetWidth>scroll.clientWidth))scroll.scrollLeft=th.offsetLeft-pinned.offsetWidth;
  }
- $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${overview?t('Select a column to rank models. Open any score to see its calculation. The physical score combines five dimensions.','点列头切换排名依据，点分数查看计算过程。这五个维度单独计入物理表现分。'):controls?t('Select a result to inspect individual conditions. A dash indicates an unmeasured check.','点击成绩查看逐条件误差。横线表示缺测。'):dimText(view)} <a href="#protocol">${label('protocol')}</a></p></div>
+ $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${controls?t('Select a result to inspect individual conditions. A dash indicates an unmeasured check.','点击成绩查看逐条件误差。横线表示缺测。'):dimText(view)} <a href="#protocol">${label('protocol')}</a></p></div>
  <div class="bottom-link"><div><h2>${t('Run your own model','测试自己的模型')}</h2><p>${t('Run the evaluation locally with one Python adapter. Results stay on your device.','用一个 Python 适配器即可在本地评测，结果保留在本机。')}</p></div><a href="#start" class="btn primary">${icon('terminal')}${label('start')}</a></div>`;
-}
-function exportRanking(){
- const rows=[['rank','model','physical_performance',...physical,...physical.map(d=>d+'_weight_pct')]];
- for(const {name,rank,total,scores} of qualityRanks)
-   rows.push([rank,methodName(name),number(total),...physical.map(d=>number(scores[d])),...physical.map(d=>+qualityShare(d).toFixed(6))]);
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
- a.download='magbench-'+view+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -216,7 +211,7 @@ document.addEventListener('click',e=>{
  if(d.guide)pop(dimTitle(d.guide),`<p>${dimText(d.guide)}</p><p>${rubric()}</p>${metricLinks(d.guide)}`);
  if(d.run!==undefined)showRun(names[d.run]);
  if(d.files!==undefined)showRun(names[d.files],true);
- if(d.sort){if(d.sort===sortKey){if(d.sort==='quality')pop(label('protocol'),overviewInfo());else if(dims.includes(d.sort))location.hash='rank-'+d.sort;else showMetric(d.sort)}else{sortKey=d.sort;table()}}
+ if(d.sort){if(d.sort===sortKey){showMetric(d.sort)}else{sortKey=d.sort;table()}}
  if(d.togglePass!==undefined){passMode=!passMode;sortKey=(passMode?'passG':'G')+sortKey.at(-1);table()}
  if(d.part)showDimension(names[d.idx],d.part);
  if(d.raw)showMetric(d.raw,d.local===undefined?names[d.idx]:imported[d.local].model,imported[d.local]);
@@ -224,7 +219,6 @@ document.addEventListener('click',e=>{
   const r=imported[d.localInfo];
   pop(esc(r.model),`<p>${t('Self-reported measurements. Select a metric to inspect it.','本地自测，选择指标查看详情。')}</p>${dims.map(k=>metricsOf(k).filter(x=>r.values[x.key]!=null).map(m=>`<button class="local-item" data-raw="${m.key}" data-local="${d.localInfo}">${m.title} · ${fmtValue(m.key,r.values[m.key])}</button>`).join('')).join('')}`);
  }
- if(d.export!==undefined)exportRanking();
 });
 function metricLinks(d){
  return `<div class="metric-links">${metricsOf(d).filter(m=>!m.key.startsWith('passG')).map(m=>`<button class="local-item" data-raw="${m.key}">${m.title} ${direction(m.key)}</button>`).join('')}</div>`;
@@ -233,5 +227,5 @@ function dimensionTasks(){
  return lead(label('tasks'),t('Select a metric to see how it is measured and compare the results.','选择指标，查看测量方法和各模型的实测结果。'))+
  `<div class="dimension-block"><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>
  <p>${t('One H200 delivers 10 ns endpoints. The angular error uses the scheduled endpoints of the measured conditions.','在单张 H200 上测量交付 10 ns 终态的吞吐量，按已测条件各自的终态时刻计算角误差。')}</p>
- <button class="local-item" data-summary-rules>${t('Measurement details','测量方法')}</button></div>`+dims.map(d=>`<div class="dimension-block"><h2><a href="#rank-${d}">${dimTitle(d)} · ${shareLabel(d)} ↗</a></h2><p>${dimText(d)} ${d==='cost'?legacyNote():''}</p>${metricLinks(d)}</div>`).join('');
+ <button class="local-item" data-summary-rules>${t('Measurement details','测量方法')}</button></div>`+dims.map(d=>`<div class="dimension-block"><h2><a href="#rank-${d}">${dimTitle(d)} · ${shareLabel(d)} ↗</a></h2><p>${dimText(d)} ${d==='cost'?legacyNote():''}</p>${metricLinks(d)}</div>`).join('')+`<a class="local-item" href="#rank-controls">${dimTitle('controls')} ↗</a>`;
 }

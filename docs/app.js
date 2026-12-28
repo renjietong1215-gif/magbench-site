@@ -139,7 +139,16 @@ function resources(){
   <ul><li><a href="https://doi.org/10.1140/epjb/e2019-90599-6">Abert · Micromagnetics and spintronics</a></li><li><a href="https://doi.org/10.1103/PhysRev.130.1677">Brown · Thermal fluctuations of a single-domain particle</a></li><li><a href="https://doi.org/10.1103/PhysRevB.88.184422">Rohart & Thiaville · Interfacial DMI and edge canting</a></li><li><a href="https://doi.org/10.1209/0295-5075/100/57002">Thiaville et al. · Domain-wall dynamics</a></li></ul>
   <h2>${t('Model literature','模型文献')}</h2>
   <p>${t('Published methods and preprints are starting points for adapters. All leaderboard scores come from measurements of the MagBench adaptations.','以下公开论文与预印本可供编写适配器时参考。榜单上的数值均来自 MagBench 适配模型的独立实测。')}</p>
-  <ul class="papers">${[['FLARE · arXiv '+t('(preprint)','（预印本）'),'https://arxiv.org/abs/2609.34070v2'],['NeuralMAG · 2024','https://www.nature.com/articles/s42256-024-00914-7'],['MagneX · 2026','https://doi.org/10.1109/TMAG.2026.3752386'],['AD · 2026','https://doi.org/10.1088/2632-2153/aebff4'],['CNO · 2024','https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html'],['DPOT · 2024','https://proceedings.mlr.press/v235/hao24d.html'],['FNO · 2021','https://openreview.net/forum?id=c8P9NQVtmnO'],['U-Net · 2015','https://doi.org/10.1007/978-3-319-24574-4_28']].map(([n,u])=>`<li><a href="${u}">${n}</a></li>`).join('')}</ul></article>`;
+  <ul class="papers">${[
+    ['FLARE · 2027','https://arxiv.org/abs/2609.34070v2'],
+    ['MagneX · 2026','https://doi.org/10.1109/TMAG.2026.3752386'],
+    ['AD · 2026','https://doi.org/10.1088/2632-2153/aebff4'],
+    ['NeuralMAG · 2024','https://www.nature.com/articles/s42256-024-00914-7'],
+    ['CNO · 2024','https://proceedings.neurips.cc/paper_files/paper/2024/hash/84e1b1ec17bb11c57234e96433022a9a-Abstract-Conference.html'],
+    ['DPOT · 2024','https://proceedings.mlr.press/v235/hao24d.html'],
+    ['FNO · 2021','https://openreview.net/forum?id=c8P9NQVtmnO'],
+    ['U-Net · 2015','https://doi.org/10.1007/978-3-319-24574-4_28']
+  ].map(([n,u])=>`<li><a href="${u}"${n.startsWith('FLARE ')?` title="${t('arXiv preprint','arXiv 预印本')}"`:''}>${n}</a></li>`).join('')}</ul></article>`;
 }
 
 function notice(message){
@@ -209,7 +218,7 @@ function render(scroll=true){
   const route=location.hash.slice(1);
   const pages={tasks:dimensionTasks,weights:weightPage,start,protocol,resources};
   const next=route.startsWith('rank-')?route.slice(5):'summary';
-  if(scroll){view=['summary','quality','controls',...dims].includes(next)?next:'summary';passMode=false;sortKey=groupKeys(view)[0]}
+  if(scroll){view=['summary','controls',...dims].includes(next)?next:'summary';passMode=false;sortKey=groupKeys(view)[0]}
   page=Object.hasOwn(pages,route)?route:'home';
   if(dialog.open)dialog.close();
   document.title='MagBench · '+(page==='home'?t('Magnetization dynamics benchmark','磁化动力学基准'):label(page));

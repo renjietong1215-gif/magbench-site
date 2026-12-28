@@ -229,7 +229,7 @@ The [scoring code](docs/scoring.js) converts each physical measurement into rela
 2. Assign places from 1 to 8. Tied values share the average of the places they occupy. A place $p$ earns $100(8-p)/7$ points. For example, two models tied for first each receive place 1.5 and approximately 92.86 points.
 3. Calculate the physical performance score from unrounded points as described below. Rank scores in descending order at two decimal places. Equal displayed scores share a rank and the next rank skips the occupied places, as in 1, 1, 3.
 
-The [physical performance leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-quality) uses five dimensions. Average relative points equally within each group, then average the groups equally within each dimension. For example, the four probability errors together account for one-third of the thermal score. Arrows indicate which values rank higher.
+The physical score uses five dimensions. Average relative points equally within each group, then average the groups equally within each dimension. For example, the four probability errors together account for one-third of the thermal score. Arrows indicate which values rank higher.
 
 | Dimension | Weight | Equally weighted groups |
 |---|---:|---|
