@@ -139,14 +139,15 @@ function boardHeader(){
  const summary=view==='summary',csv=view==='controls'?'baselines':view;
  const tabs={summary:'chart',quality:'spin'};
  return `<div class="section-head"><h2>${label('home')}<button ${summary?'data-summary-rules':'data-rules'} class="question" aria-label="${label('protocol')}">${icon('info',19)}</button></h2>
-  <div class="actions"><button class="btn small" data-import title="${t('Load local results for the six dimensions','导入六维评测的本地结果')}">${icon('import',16)}${t('Load results','导入结果')}</button>
+  <div class="actions"><button class="btn small" data-import title="${t('Load local evaluation results','导入本地评测结果')}">${icon('import',16)}${t('Load results','导入结果')}</button>
   ${view==='quality'?`<button class="btn small" data-export>${icon('download',16)}${t('Export CSV','导出 CSV')}</button>`:`<a class="btn small" download href="downloads/${csv}.csv">${icon('download',16)}${t('Export CSV','导出 CSV')}</a>`}</div></div>
   <div class="boards">${Object.entries(tabs).map(([d,symbol])=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${icon(symbol,18)}${dimTitle(d)}</a>`).join('')}</div>`;
 }
 function table(){
  const cols=groupKeys(view);
  if(!cols.includes(sortKey))sortKey=cols[0];
- const dimensions=`<div class="filters dim-tabs">${[...physical,'cost','controls'].map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${dimTitle(d)}</a>`).join('')}</div>`;
+ const visibleDims=view==='summary'||view==='cost'?dims:physical;
+ const dimensions=`<div class="filters dim-tabs">${[...visibleDims,'controls'].map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="true"':''}>${dimTitle(d)}</a>`).join('')}</div>`;
  if(view==='summary'){
   $('board-top').innerHTML=boardHeader()+`
    <div class="rank-caption summary-caption"><div><b>${t('One H200','单张 H200')} · 256 × 256</b>
@@ -197,8 +198,8 @@ function table(){
   scroll.scrollLeft=previous;
   if(th&&(th.offsetLeft-previous<pinned.offsetWidth||th.offsetLeft-previous+th.offsetWidth>scroll.clientWidth))scroll.scrollLeft=th.offsetLeft-pinned.offsetWidth;
  }
- $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${overview?t('Select a column to rank models. Open any score to see its calculation. The other five dimensions contribute to physical performance.','点列头切换排名依据，点分数查看计算过程。这五个维度单独计入物理表现分。'):controls?t('Select a result to inspect individual conditions. A dash indicates an unmeasured check.','点击成绩查看逐条件误差。横线表示缺测。'):dimText(view)} <a href="#protocol">${label('protocol')}</a></p></div>
- <div class="bottom-link"><div><h2>${t('Run your own model','测试自己的模型')}</h2><p>${t('Use one Python adapter for all six dimensions. Results stay on your device.','一个 Python 适配器即可接入六个维度，结果保留在本机。')}</p></div><a href="#start" class="btn primary">${icon('terminal')}${label('start')}</a></div>`;
+ $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${overview?t('Select a column to rank models. Open any score to see its calculation. The physical score combines five dimensions.','点列头切换排名依据，点分数查看计算过程。这五个维度单独计入物理表现分。'):controls?t('Select a result to inspect individual conditions. A dash indicates an unmeasured check.','点击成绩查看逐条件误差。横线表示缺测。'):dimText(view)} <a href="#protocol">${label('protocol')}</a></p></div>
+ <div class="bottom-link"><div><h2>${t('Run your own model','测试自己的模型')}</h2><p>${t('Run the evaluation locally with one Python adapter. Results stay on your device.','用一个 Python 适配器即可在本地评测，结果保留在本机。')}</p></div><a href="#start" class="btn primary">${icon('terminal')}${label('start')}</a></div>`;
 }
 function exportRanking(){
  const rows=[['rank','model','physical_performance',...physical,...physical.map(d=>d+'_weight_pct')]];
