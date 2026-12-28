@@ -29,7 +29,8 @@ header a:hover,.btn:hover{text-decoration:none}
 .tools{margin-left:auto;gap:22px}
 .tools a,.tools button{gap:8px}
 .tools a{border-left:1px solid var(--line);padding-left:22px;color:var(--ink);font-weight:580}
-#language{font-size:.88rem}
+#language{width:40px;height:40px;justify-content:center;border-radius:50%}
+#language:hover{background:var(--soft,#f1f5fc)}
 #menu{display:none}
 .hero{position:relative;overflow:hidden;background:linear-gradient(109deg,#f8fbff 0%,#f0f6ff 61%,#eaf3ff 100%);border-bottom:1px solid #dce6f5}
 .hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(0deg,#8daadd20 1px,transparent 1px),linear-gradient(90deg,#8daadd20 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(95deg,transparent 21%,#000 78%)}
@@ -363,30 +364,18 @@ nav{gap:clamp(14px,1.85vw,28px)}
 .boards a[aria-current]:after{content:"";height:3px;background:var(--blue);position:absolute;bottom:-1px;left:0;right:0;border-radius:3px}
 .dim-tabs{margin:12px 0;border:0;padding:0}
 .dim-tabs a{padding:7px 12px}
-.speed-table .num .meter{width:clamp(32px,4vw,64px)}
-.speed-table .num{gap:15px}
 .rank-pill{display:inline-grid;place-items:center;min-width:29px;font-size:.74rem;font-weight:580;border-radius:5px;background:#edf2fa;color:#52627a;line-height:22px}
 .win .rank-pill{background:#deedff;color:#134ac4}
-.speed-table .pinned{min-width:200px}
 @media(max-width:800px){
  .boards{margin-top:13px;gap:20px}.boards a{font-size:.87rem;padding:10px 0 12px;gap:5px}
- .speed-table .num{gap:6px}.speed-table .pinned{min-width:0}
  .rank-pill{font-size:.69rem;min-width:23px;line-height:19px}.dim-tabs a{padding:7px 4px}
 }
 @media(max-width:480px){
  .boards{gap:16px;justify-content:space-around}.boards svg{display:none}
  .dim-tabs a{padding:5px 1px}.boards a{font-size:.86rem}
- .speed-table .num{flex-wrap:wrap;align-content:center;gap:3px}.speed-table .num small{flex-basis:100%}
 }
 
-.speed-table .num .meter i{background:#3778dc}
-.speed-table th:nth-child(6),.speed-table td:nth-child(6){border-left:1px solid var(--line)}
 .dialog-body .operator{margin:14px 0}
-@media(max-width:950px){
- .speed-table .num .meter{display:none}
- .speed-table th:nth-child(4),.speed-table td:nth-child(4),
- .speed-table th:nth-child(5),.speed-table td:nth-child(5){display:none}
-}
 
 /* Keep the three columns of the 256 × 256 leaderboard together on phones. */
 .summary-caption{margin:16px 0 14px}

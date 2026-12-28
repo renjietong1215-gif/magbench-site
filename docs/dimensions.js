@@ -1,13 +1,13 @@
 'use strict';
 const rules=window.scoreRules, dims=Object.keys(rules.groups), cfg=window.scoreConfig;
-const physical=dims.filter(k=>k!=='cost'), speedKeys=['seconds','fields_per_s','batch','streams','error','agree'];
+const physical=dims.filter(k=>k!=='cost');
 const qualityShare=d=>100*cfg[d]/physical.reduce((s,k)=>s+cfg[k],0);
-const shareLabel=d=>d==='cost'?'1,024 × 10 ns':+qualityShare(d).toFixed(3)+'%';
-const ranked=window.publicRanks(cfg,'speed'),qualityRanks=window.publicRanks(cfg,'quality');
-const runs=Object.fromEntries(ranked.map(r=>[r.name,{...window.measuredRuns[r.name],...r.scores}])), names=ranked.map(r=>r.name);
-const totals=Object.fromEntries(qualityRanks.map(r=>[r.name,{quality:r.total,...r.scores,speed:ranked.find(a=>a.name===r.name).total}]));
+const shareLabel=d=>d==='cost'?t('Diagnostics','诊断指标'):+qualityShare(d).toFixed(3)+'%';
+const qualityRanks=window.publicRanks(cfg,'quality');
+const runs=window.measuredRuns, names=Object.keys(runs);
+const totals=Object.fromEntries(qualityRanks.map(r=>[r.name,{quality:r.total,...r.scores}]));
 const dimTitle=d=>({
- summary:t('Speed and error','速度与误差'),speed:t('128 × 32 timing','128 × 32 计时'),quality:t('Physical performance','物理表现榜'),physics:t('Physics','物理一致性'),
+ summary:t('Speed and error','速度与误差'),quality:t('Physical performance','物理表现榜'),physics:t('Physics','物理一致性'),
  texture:t('Spin texture','自旋纹理'),symmetry:t('Symmetry','对称性'),thermal:t('Thermal','热涨落'),
  generalization:t('Generalization','跨条件泛化'),cost:t('Compute','计算成本'),controls:t('Controls','对照基线')
 })[d];
@@ -18,16 +18,11 @@ function dimText(d){
    symmetry:t('Reflect both film and drive, then map the output back. Mirror error and the number of correct energy orders in both orientations each carry half the weight.','将薄膜和驱动一起反射，再把预测结果映回原坐标。镜像误差与两种朝向都排对能量顺序的对数各占一半。'),
    thermal:t('For each of 33 inputs, compare 1,024 sampled endpoints with an independent RK4 ensemble. Energy distance, longitudinal distribution error and the four-budget mean of probability scores each count one third.','33 个输入各采样 1,024 次，与独立 RK4 参考分布比较。能量距离、纵向分布误差、四种采样预算下概率得分的均值各占三分之一。'),
    generalization:t('At 500 ps, pair 96 base inputs with each of seven changes. Changed-field error E and response R each carry half the weight. The base error is for context.','在 500 ps，将 96 个基准输入与七种变化逐一配对。变化后的场误差 E 和响应得分 R 各占一半，分别对七项等权汇总。基准误差只作参照。'),
-   cost:t('One H200 delivers 1,024 final fields on the 128 × 32 grid per pass. Each run starts from the same film at 0 K, with current on for 0.5 ns and off for 9.5 ns. Time determines rank. Click a value for the three trials and the physical comparison.','每轮在单张 H200 上交付 1,024 个 128 × 32 终态。每次从同一块 0 K 薄膜的相同初态出发，通电 0.5 ns，撤流后再演化 9.5 ns。按耗时排名，点击数字查看三轮原始记录和物理对照。')
+   cost:t('Compare latency, throughput and GPU memory at 0.5 and 5 ns, and field error at 0.5 ns.','比较 0.5 和 5 ns 的延迟、吞吐量、显存占用，以及 0.5 ns 的场误差。')
   })[d];
 }
 function rubric(){
- return t('The 128 × 32 experiment ranks methods by the median total time of three passes, fastest first. Physical performance ranks five dimensions separately. On each physical metric, compare the eight models at the displayed precision. Average tied places and award 100 × (8 − place) / 7 points. Combine the five scores with the weights below.','128 × 32 计时取三轮总耗时的中位数，用时短的排在前面。物理表现榜独立汇总五个维度。每项物理指标按展示精度排列八个模型，并列取所占名次的平均值，单项相对分为 100 × (8 − 平均名次) / 7。五维得分按下列权重汇总。');
-}
-function pulseProtocol(){
- return '<p>'+dimText('cost')+'</p><p>'+t('The 128 × 32 open film starts at zero external field. A local +1.5 × 10¹² A/m² pulse acts on 1,056 cells. Each request computes both segments and returns only the full field at 10 ns. Identical inputs can give identical deterministic outputs. Stochastic draws have distinct seeds.','128 × 32 格点的开边界薄膜，外场为零。在 1,056 个格点施加 +1.5 × 10¹² A/m² 电流脉冲。每次都计算通电和撤流两段，只交付 10 ns 的完整磁化场。相同输入下，确定性模型可以得到相同输出，随机模型逐次使用独立种子。')+'</p><p>'+
- t('Each model uses a validated batch size and stream count. Timings include host transfers, sampling, inference, normalization and synchronization. Loading, tuning and warm-up happen before timing. TF32 is disabled. The search covers a finite set of configurations.','每个模型独立选择通过校验的批大小与并行流数。计时包括主机与显卡间传输、采样、推理、归一化和同步。加载、调优、预热在计时前完成。关闭 TF32。所测配置只覆盖有限的搜索范围。')+'</p><p>'+
- t('The FP64 projected RK4 reference gives mean mₓ = +0.972563 at 10 ns. Halving the step from 0.125 ps to 0.0625 ps changes the final field by less than 10⁻¹² RMS on this grid. This checks time integration only. Field error and sign agreement describe one pulse and have no effect on rankings.','双精度投影 RK4 的 10 ns 参考终态平均 mₓ 为 +0.972563。将步长从 0.125 ps 减半到 0.0625 ps，两组终态在同一网格上的矢量均方根差小于 10⁻¹²。这项检查仅检验时间积分。场误差和方向一致次数只描述本次脉冲，均不影响排名。')+'</p>';
+ return t('Physical performance ranks five dimensions separately. On each physical metric, compare the eight models at the displayed precision. Average tied places and award 100 × (8 − place) / 7 points. Combine the five scores with the weights below.','物理表现榜独立汇总五个维度。每项物理指标按展示精度排列八个模型，并列取所占名次的平均值，单项相对分为 100 × (8 − 平均名次) / 7。五维得分按下列权重汇总。');
 }
 function metricBook(){
  const book={};
@@ -68,12 +63,5 @@ function metricBook(){
  }
  for(const b of [1,48])add('cost','E_B'+b,t('Timed E','计时误差 E')+' B'+b,t('Field RMS error of the actual timed outputs at 0.5 ns. At 5 ns only computational cost was measured.','使用 0.5 ns 计时调用的实际输出计算场均方根误差。5 ns 只测计算开销。'));
  for(const m of Object.values(book))if(m.d==='cost')m.neutral=true;
- add('cost','seconds',t('Total time','总耗时'),t('Three passes each return 1,024 complete 128 × 32 terminal fields to the host. Rank by the unrounded median time in seconds, shortest first.','每轮共 1,024 个 128 × 32 完整终态传回主机。按三轮总秒数的中位数升序排列，排序前不舍入。'),' s');
- add('cost','fields_per_s',t('Throughput','吞吐量'),t('Divide 1,024 endpoints on the 128 × 32 grid by the median pass time. This expresses the same measurement as a rate.','1,024 个 128 × 32 终态除以一轮总耗时的中位数，表示每秒能交付的终态数。'),t(' fields/s',' 场/秒'));
- add('cost','batch',t('Batch size','每批条数'),t('The number of requests processed together in one model batch. All 1,024 requests are evaluated.','模型每批同时处理的请求数。每轮实际完成 1,024 个请求。'),'',true);
- add('cost','streams',t('CUDA streams','并行流数'),t('Independent queues on one GPU. Two streams can overlap transfers and computation using separate buffers.','同一张显卡上的独立执行队列。双流使用独立缓冲区，让数据传输和计算有机会重叠。'),'',true);
- add('cost','error',t('Field RMS','终态误差 E'),t('Compare each of the 1,024 final fields to the same double-precision reference. Take the square root of the mean squared vector difference over requests and cells. Lower is better.','将 1,024 个终态分别与同一个双精度参考场比较。对全部请求和格点取矢量差的模平方均值，再开方。越小越好。'),'',true);
- add('cost','agree',t('Sign matches','方向一致'),t('Count predictions with the same sign of spatially averaged mₓ as the reference at 10 ns. The reference stays positive. All requests repeat one physical condition.','统计 10 ns 终态中，空间平均 mₓ 与参考解同号的次数。参考解保持正向。全部请求来自相同的物理条件。'),' / 1,024',true);
- add('cost','mean_mx',t('Mean mₓ','平均 mₓ'),t('Mean x component across all cells and all 1,024 predictions. The reference is +0.972563.','跨全部格点及 1,024 个终态的平均 x 分量。参考值为 +0.972563。'),'',true);
  return book;
 }

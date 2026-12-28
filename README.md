@@ -7,7 +7,7 @@ MagBench compares predictions of magnetization dynamics. The [homepage](https://
 - **Throughput** measures repeated predictions of the first test case through 10 ns. FNO and U-Net chain predictions across ten 1 ns windows and split the first at pulse shutoff. Each deterministic repeat counts as a field evaluation. FLARE draws independent noise for each phase. The count includes a fractional final batch. NeuralMAG and MagneX returned zero complete fields in the window. Their estimates use measured integration progress.
 - **Angular error** averages the angle between predicted and reference spins over the Dataset A conditions measured for each method, each with five thermal references. The endpoint is 3.5 ns after pulse shutoff. All eight methods enter the ranking. NeuralMAG and MagneX cover only the first condition. The other six methods cover all 100. See the [measurement protocol](PROTOCOL.md#homepage-summary).
 
-The local evaluation kit supports six dimensions and a separate [128 × 32 pulse experiment](https://renjietong1215-gif.github.io/magbench-site/#rank-speed). Its [reference weights](https://github.com/renjietong1215-gif/magbench-site/releases/tag/p2-v2) and JSON reports apply to those workloads.
+The local evaluation kit supports six dimensions and a separate [128 × 32 pulse experiment](PROTOCOL.md#current-pulse). Its [reference weights](https://github.com/renjietong1215-gif/magbench-site/releases/tag/p2-v2) and JSON reports apply to those workloads.
 
 ## Run a benchmark
 
@@ -119,7 +119,7 @@ python tools/flare_pulse.py --batch 128 --streams 4 --graph --variant fuse --out
 
 Choose **Load results** in [Get started](https://renjietong1215-gif.github.io/magbench-site/#start) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser and leave all published ranks unchanged.
 
-- **[128 × 32 pulse](https://renjietong1215-gif.github.io/magbench-site/#rank-speed)** ranks models by the median time for 1,024 complete 10 ns predictions across three passes on one H200, fastest first. Local pulse reports appear here. Memory use and the 0.5 ns and 5 ns `cost` measurements are diagnostics.
+- **Compute** shows latency, throughput, memory use and field error. These diagnostics do not affect the physical ranking.
 - **[Physical performance](https://renjietong1215-gif.github.io/magbench-site/#rank-quality)** combines physics, spin texture, symmetry, thermal fluctuations and generalization. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#leaderboard-scoring) for the five weights, metric groups and handling of ties.
 
 The local kit is an open self-test. Its inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.

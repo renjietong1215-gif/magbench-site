@@ -68,6 +68,8 @@ for(chinese of [false,true]){
     for(const r of speed){
       context.showSummaryRow(r);
       assert.equal(modal.title,r.name);
+      assert(!modal.html.includes('1/100'));
+      assert(modal.html.includes(chinese?`共测 ${r.conditions} 组条件`:`We evaluated ${r.conditions} test condition`));
       if(['FNO','U-Net'].includes(r.name)){
         assert.match(modal.html,/1 ns/);
         assert.match(modal.html,chinese?/11 次/:/11 network calls/);
@@ -78,7 +80,6 @@ for(chinese of [false,true]){
         assert.equal(r.draws,1);
         assert.equal(r.degrees.toFixed(2),r.name==='NeuralMAG'?'30.69':'71.14');
         assert.equal(errors.find(v=>v.name===r.name).rank,r.name==='NeuralMAG'?1:8);
-        assert(modal.html.includes('1/100'));
         assert.doesNotMatch(modal.html,/不参与角误差排名|excluded from the angular error ranking/);
       } else assert.equal(r.conditions,100);
       if(r.name==='AD'){

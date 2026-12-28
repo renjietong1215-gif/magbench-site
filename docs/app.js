@@ -3,8 +3,7 @@ const $ = id => document.getElementById(id);
 const repo = 'https://github.com/renjietong1215-gif/magbench-site';
 const kit = (location.protocol==='file:'?'https://renjietong1215-gif.github.io/magbench-site/':'')+'downloads/magbench-mb9-v1.zip';
 const imported = [];
-let zh = (navigator.language||'').startsWith('zh'), page='', timer;
-try {if(localStorage.getItem('mb-language'))zh=localStorage.getItem('mb-language')==='zh'} catch {}
+let zh = false, page='', timer;
 const t = (en,cn) => zh?cn:en;
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const symbols = {
@@ -51,9 +50,9 @@ const label = key => ({home:t('Leaderboard','模型排行榜'),weights:t('Weight
 function chrome() {
   document.documentElement.lang=zh?'zh-CN':'en';
   $('nav').innerHTML=['home','tasks','weights','start','protocol','resources'].map(k=>`<a href="#${k}" ${k===page?'aria-current="page"':''}>${label(k)}</a>`).join('');
-  $('tools').innerHTML=`<button id="language">${icon('globe',17)} ${zh?'EN':'中文'}</button><a href="${repo}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github',20)}<span>GitHub</span></a><button id="menu" aria-label="${t('Navigation','导航')}" aria-expanded="false">${icon('menu',22)}</button>`;
+  $('tools').innerHTML=`<button id="language" aria-label="${t('Language: switch to Chinese','语言切换至英文')}" title="${t('Switch to Chinese','切换至英文')}">${icon('globe',20)}</button><a href="${repo}" aria-label="GitHub" target="_blank" rel="noopener">${icon('github',20)}<span>GitHub</span></a><button id="menu" aria-label="${t('Navigation','导航')}" aria-expanded="false">${icon('menu',22)}</button>`;
   $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',String($('nav').classList.toggle('open')))};
-  $('language').onclick=()=>{zh=!zh;try{localStorage.setItem('mb-language',zh?'zh':'en')}catch{} render(false)};
+  $('language').onclick=()=>{zh=!zh;render(false);$('language').focus({preventScroll:true})};
   $('footer').innerHTML=`<span><img src="assets/mark.svg" alt="">MagBench</span><div><a href="#protocol">${label('protocol')}</a><a href="#resources">${label('resources')}</a><a href="${repo}">GitHub</a></div>`;
 }
 const systemBadge = k => `<span class="system ${k}">${icon(k,17)}${sys(k)}</span>`;
@@ -78,7 +77,7 @@ const snippet = code=>`<div class="code"><pre><code>${esc(code)}</code></pre><bu
 const download=(url,title)=>`<a href="${url}" class="btn primary" download>${icon('download')}${title}</a>`;
 const lead=(title,sub)=>`<div class="intro"><h1>${title}</h1><p>${sub}</p></div>`;
 function start(){
-  return lead(t('Test your model','测试你的模型'),t('Use Python 3.10 or later and NumPy to run the six dimensions and the 128 × 32 timing test. Your code, weights and predictions stay on your machine.','使用 Python 3.10 或更高版本和 NumPy，可在本地运行六维评测和 128 × 32 脉冲计时。代码、权重和预测都留在你的电脑上。'))+`
+  return lead(t('Test your model','测试你的模型'),t('Use Python 3.10 or later and NumPy to run the six dimensions. Your code, weights and predictions stay on your machine.','使用 Python 3.10 或更高版本和 NumPy，可在本地运行六维评测。代码、权重和预测都留在你的电脑上。'))+`
   <div class="guide"><div>
   <h2>${t('Run an example','先跑一个示例')}</h2><p>${t('Download and unzip the kit. Open a terminal in the folder containing magbench and examples. The identity adapter returns the initial state for all 235 conditions.','下载并解压评测包，进入含 magbench 和 examples 的目录。恒等示例在全部 235 个条件下都返回初态。')}</p>
   <div class="actions">${download(kit,t('Evaluation kit · ZIP','评测包 · ZIP'))}<a class="btn" href="${repo}">${icon('github')}GitHub</a></div>
@@ -88,22 +87,12 @@ function start(){
   <p>${t('Use the supplied seed and draw independent thermal samples. Return a real array. For PyTorch, convert the output with','使用传入的种子，独立生成热样本。返回实数数组。PyTorch 输出可用')} <code>.detach().cpu().numpy()</code>${t('.',' 转换。')} <a href="${repo}/blob/main/PROTOCOL.md">${t('Parameter dictionary','参数字典')}</a></p>
   <h2>${t('Evaluate all six dimensions','一次跑完六个维度')}</h2>
   ${snippet('python -m magbench my_model.py --dimension all --out six.json')}
-  <p>${t('To run a single dimension, replace all with one of the options below. The cost test records local latency at 0.5 and 5 ns and field error at 0.5 ns. Run the 128 × 32 pulse test separately.','将 all 替换成下方任一参数即可单独评测。计算成本测试记录本机在 0.5 和 5 ns 的单条延迟及 0.5 ns 的场误差。128 × 32 脉冲计时请单独运行。')}</p>
+  <p>${t('To run a single dimension, replace all with one of the options below. The cost test records local latency at 0.5 and 5 ns and field error at 0.5 ns.','将 all 替换成下方任一参数即可单独评测。计算成本测试记录本机在 0.5 和 5 ns 的单条延迟及 0.5 ns 的场误差。')}</p>
   <div class="metric-links">${dims.map(d=>`<a class="local-item" href="#rank-${d}">${dimTitle(d)} · ${d}</a>`).join('')}</div>
-  <h2>${t('128 × 32 film · 1,024 predictions at 10 ns','128 × 32 薄膜 · 1,024 次 10 ns 终态预测')}</h2>
-  <p>${t('Use the same predict function for a serial run. Each prediction starts from the same 0 K film. The evaluator applies a 0.5 ns current pulse, then evolves the film for 9.5 ns with the current off.','沿用上面的 predict 函数即可逐条运行。每次都从同一幅 0 K 薄膜初态出发，先施加 0.5 ns 电流脉冲，再撤流演化 9.5 ns。')}</p>
-  ${snippet('python -m magbench my_model.py --dimension pulse --out pulse.json')}
-  <details><summary><code>${t('Batch on one GPU','单卡批量预测')}</code><b>PyTorch</b><b>CUDA</b></summary>
-  <p>${t('With CUDA-enabled PyTorch, add this function to my_model.py. Replace the identity example with your model. Keep inputs and outputs on the same GPU as FP32 tensors of shape (batch, 3, 32, 128).','安装支持 CUDA 的 PyTorch，在 my_model.py 中加入下方函数，把恒等示例替换成你的模型。输入和输出都使用同一张 GPU 上的 FP32 张量，形状为 (batch, 3, 32, 128)。')}</p>
-  ${snippet('def predict_batch(m0, *, params, time_ps, seeds):\n    return m0.clone()')}
-  <p>${t('The runner supplies a CUDA int64 seed per row and per leg. Use the current stream and keep temporary buffers private to each stream. Omit --graph if your adapter needs CPU transfers or cannot be captured.','每个样本的每段预测都有独立种子，通过 CUDA int64 张量传入。请使用当前 CUDA 流，各流独立分配临时缓冲区。若适配器需要与 CPU 交换数据或不支持图捕获，请去掉 --graph。')}</p>
-  ${snippet('python tools/pulse_cuda.py my_model.py --batch 128 --streams 2 --graph --out pulse-cuda.json')}
-  <p>${t('The GPU runner checks the first batch of each stream against eager execution and reports the median time of three passes. Choose a batch size that divides 1,024.','GPU 工具逐流核对首批结果与直接执行的结果，报告三轮总耗时的中位数。批量大小须能整除 1,024。')}</p></details>
-  <p>${t('Load either JSON file to see local timings and endpoint checks on the','导入任一 JSON 文件即可在')} <a href="#rank-speed">${dimTitle('speed')}</a>${t('. Hardware and batch size affect the comparison.','查看本机用时和终态误差。比较时请留意硬件和批量大小。')}</p>
   <h2>${t('Run physics checks by system','按体系单独跑物理检验')}</h2>
   <div class="filters pick">${systems.map(k=>`<button data-system="${k}" aria-pressed="${k==='all'}">${sys(k)}</button>`).join('')}</div>
   <div id="command"></div><p>${t('For stochastic thin-film models, add','随机薄膜模型请加')} <code>--stochastic</code>${t(' to run the full 1,024-draw restart check. It makes 147,792 film calls. Each thermal input always requests 1,024 draws.','，对每个条件做 1,024 次重启采样，总计调用薄膜模型 147,792 次。热自旋每个输入固定抽样 1,024 次。')}</p>
-  <h2>${t('Compare locally','在本地比较结果')}</h2><p>${t('Load a JSON report to see it under the matching dimension or 128 × 32 timing test. Files are checked in your browser. Refreshing clears local results.','导入 JSON 报告，在相应评测维度或 128 × 32 计时表中查看结果。浏览器在本地核对文件，刷新页面即可清空。')}</p>
+  <h2>${t('Compare locally','在本地比较结果')}</h2><p>${t('Load a JSON report to see it under the matching dimension. Files are checked in your browser. Refreshing clears local results.','导入 JSON 报告，在相应评测维度中查看结果。浏览器在本地核对文件，刷新页面即可清空。')}</p>
   <div class="actions"><button class="btn primary" data-import>${icon('import')}${t('Load results','导入结果')}</button><a class="btn" href="reports/thermal_llg.json" download>${icon('download')}${t('Example JSON','示例 JSON')}</a><button class="btn" data-demo>${t('Try example','载入示例')}</button></div>
   </div><aside><h3>${t('Model interface','模型接口')}</h3><dl>
   <dt>m0</dt><dd>${t('Initial spin field','初始磁化场')} · (3, H, W)</dd>
@@ -120,7 +109,7 @@ function command(k){
 function protocol(){
   return lead(t('Evaluation protocol','评分规则'),t('The 256 × 256 leaderboard ranks methods by 60-second throughput or test-set angular error. Higher throughput and smaller angular error are better. Each column ranks methods independently.','256 × 256 榜单可按 60 秒吞吐量或测试集角误差独立排序。吞吐量越高越好，角误差越小越好。'))+`
   <article><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>${summaryRules()}
-  <h2>${t('Physical performance and pulse timing','物理表现与脉冲计时')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
+  <h2>${t('Physical performance','物理表现')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
   <p>${t('At the tolerance boundary a condition scores 50. Missing a required domain-wall feature scores zero. Invalid shapes, nonfinite values and zero vectors stop the run.','误差恰好等于容差时得 50 分。缺失必需的畴壁特征记零分。形状不符、非有限值或零向量都会中止评测。')}</p>
@@ -141,8 +130,6 @@ function resources(){
   <div class="resource"><b>${dimTitle('summary')}</b><a href="#rank-summary">256 × 256</a><a download href="downloads/summary.csv" aria-label="${t('Download throughput and test-set angular error as CSV','下载吞吐量与测试集角误差 CSV')}">CSV</a></div>
   <h2>${t('Six evaluation dimensions','六维评测')}</h2>
   <div class="actions"><a class="btn" href="downloads/all.csv" download>${icon('download')}${t('Six dimensions · CSV','六维原始指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
-  <div class="resource"><b>${t('10 ns pulse timing','10 ns 终态计时')}</b><a href="#rank-speed">${dimTitle('speed')}</a><a download href="downloads/speed.csv" aria-label="${t('Download 128 × 32 timing results as CSV','下载 128 × 32 计时 CSV')}">CSV</a></div>
-  <div class="resource"><b>${t('128 × 32 reference fields','128 × 32 脉冲参考场')}</b><a href="${repo}/blob/main/PROTOCOL.md#physical-check">${t('Numerical method','数值方法')}</a><a href="downloads/pulse.npz" download>NPZ</a></div>
   ${dims.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/${d}.csv">CSV</a></div>`).join('')}
   <h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
   ${window.baselines.map(r=>`<div class="resource"><b>${r.model}</b><span>${sys(r.systems.length===3?'all':r.systems[0])}</span><a href="${repo}/blob/main/examples/${r.file}.py">Python</a><a href="reports/${r.file}.json" download>JSON</a><button data-preview="${r.results[0].gate}" data-index="${window.baselines.indexOf(r)}">${t('Inspect','查看')}</button></div>`).join('')}
@@ -178,7 +165,7 @@ $('importer').onchange=async function(){
 };
 function loadReports(fresh){
   imported.push(...fresh);
-  const d='seconds' in fresh[0].values?'speed':dims.find(d=>groupKeys(d).some(k=>k in fresh[0].values))||'physics';
+  const d=dims.find(d=>groupKeys(d).some(k=>k in fresh[0].values))||'physics';
   if(location.hash==='#rank-'+d){table();$('leaderboard').scrollIntoView()}
   else location.hash='rank-'+d;
 }
@@ -222,7 +209,7 @@ function render(scroll=true){
   const route=location.hash.slice(1);
   const pages={tasks:dimensionTasks,weights:weightPage,start,protocol,resources};
   const next=route.startsWith('rank-')?route.slice(5):'summary';
-  if(scroll){view=['summary','speed','quality','controls',...dims].includes(next)?next:'summary';passMode=false;sortKey=groupKeys(view)[0]}
+  if(scroll){view=['summary','quality','controls',...dims].includes(next)?next:'summary';passMode=false;sortKey=groupKeys(view)[0]}
   page=Object.hasOwn(pages,route)?route:'home';
   if(dialog.open)dialog.close();
   document.title='MagBench · '+(page==='home'?t('Magnetization dynamics benchmark','磁化动力学基准'):label(page));

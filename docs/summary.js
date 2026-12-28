@@ -73,11 +73,9 @@ function showSummaryRow(r) {
     `60 秒内完整交付 0 条。按每 16 步的进度记录，等效轨迹数介于 ${r.interval.join(' 与 ')} 之间。`)
     : t('The final batch counts in proportion to its time inside the 60 s window.',
         '最后一批按落在 60 秒窗口内的耗时比例折算。');
-  const accuracy = `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${r.conditions===1 ? t(
-      'This mean covers the first test condition (1/100). NeuralMAG and MagneX each produced one thermal trajectory for the first test pulse (0.632 ns). We compared the relaxed field with the same five references 3.5 ns after shutoff.',
-      '该均值取自首个测试条件（1/100）。NeuralMAG 和 MagneX 各运行一条热轨迹，脉冲持续 0.632 ns。撤流 3.5 ns 后，分别与同组 5 个参考终态逐格比较。') : t(
-      `Each of the 100 conditions contributes ${r.draws} × 5 prediction–reference pairs. The fields are read out 3.5 ns after the pulse ends.`,
-      `100 组条件等权。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
+  const accuracy = `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${t(
+      `We evaluated ${r.conditions} test ${r.conditions===1?"condition":"conditions"}. Each condition contributes ${r.draws} × 5 prediction–reference pairs. Fields are read out 3.5 ns after pulse shutoff.`,
+      `共测 ${r.conditions} 组条件。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
   pop(r.name,`<p>${note} ${methodPaper(r.key)}</p>${roll}
     <h3>${summaryTitle('throughput')}</h3>
     <div class="formula">${r.complete.toLocaleString('en-US')} + ${r.tail} × ${(r.share*100).toFixed(4)}% ≈ ${formatCount(r.throughput)}</div>

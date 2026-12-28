@@ -219,7 +219,7 @@ The 128 × 32 pulse and physical performance tables rank a fixed cohort of [eigh
 
 ### Speed
 
-The [128 × 32 pulse table](https://renjietong1215-gif.github.io/magbench-site/#rank-speed) sorts models by **median total seconds per 1,024 complete 10 ns fields**, ascending. Each model runs the [current pulse](#current-pulse) three times on one H200. Throughput equals 1,024 divided by the median seconds. It carries no separate weight. Memory use, physical scores and historical cost measurements have no effect on speed rank.
+The [archived 128 × 32 pulse table](docs/downloads/speed.csv) sorts models by **median total seconds per 1,024 complete 10 ns fields**, ascending. Each model runs the [current pulse](#current-pulse) three times on one H200. Throughput equals 1,024 divided by the median seconds. It carries no separate weight. Memory use, physical scores and historical cost measurements have no effect on speed rank.
 
 ### Physical performance
 
