@@ -12,18 +12,19 @@ const summaryRows = [
   {key:'DPOT-Ti', grid:256, fp:64, batch:32, complete:758, tail:1, share:0.6042539162112961, degrees:34.262169601869495, draws:1},
   {key:'Schaffer–Exl AD', grid:256, fp:64, batch:128, complete:576, tail:1, share:0.8371207916272412, degrees:35.957291097451076, draws:1},
   {key:'CNO-FM', grid:256, fp:64, batch:16, complete:108, tail:1, share:0.9176938028255427, degrees:51.45332906885586, draws:1},
-  {key:'NeuralMAG', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0172, interval:[0.54784,0.55296]},
-  {key:'MagneX', grid:256, fp:32, batch:32, complete:0, tail:32, share:0.0164, interval:[0.52224,0.52736]}
-].map(r=>({...r, name:methodName(r.key), throughput:r.complete+r.tail*r.share,
+  {key:'NeuralMAG', grid:256, conditions:1, draws:1, degrees:30.69364235607831, fp:32, batch:32, complete:0, tail:32, share:0.0172, interval:[0.54784,0.55296]},
+  {key:'MagneX', grid:256, conditions:1, draws:1, degrees:71.13740353016875, fp:32, batch:32, complete:0, tail:32, share:0.0164, interval:[0.52224,0.52736]}
+].map(r=>({conditions:100, ...r, name:methodName(r.key), throughput:r.complete+r.tail*r.share,
   angle:r.degrees==null ? null : r.degrees/180*100}));
 
 function summaryRanks(metric) {
-  const eligible=summaryRows.filter(r=>r.grid===256 && r[metric]!=null);
+  const qualifies=r=>r[metric]!=null && (metric!=='angle' || r.conditions===100);
+  const eligible=summaryRows.filter(r=>r.grid===256 && qualifies(r));
   const compare=(a,b)=>metric==='angle' ? a.angle-b.angle : b.throughput-a.throughput;
   const rankedRows=eligible.sort(compare).map((r,_,rows)=>({
     ...r, rank:1+rows.findIndex(v=>v[metric]===r[metric])
   }));
-  return rankedRows.concat(summaryRows.filter(r=>r.grid===256 && r[metric]==null));
+  return rankedRows.concat(summaryRows.filter(r=>r.grid===256 && !qualifies(r)));
 }
 
 function summaryTitle(key) {
@@ -40,8 +41,8 @@ function summaryRules() {
     <h3>${summaryTitle('angle')} ↓</h3>
     <p>${t('Dataset A has 100 test conditions with five thermal reference fields each. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns. The 10 ns run measures throughput only.',
     'Dataset A 测试集有 100 组条件，每组 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。10 ns 任务只用于测速。')}</p>
-    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then give all conditions equal weight. Divide the mean angle by 180° and express it as a percentage. Missing values receive no rank for that metric.',
-    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对 100 组等权平均。平均夹角除以 180°，用百分数表示。缺测项不参与该列排名。')}</p>`;
+    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then give all conditions equal weight. Divide the mean angle by 180° and express it as a percentage. Only results covering all 100 conditions enter the angular error ranking. NeuralMAG and MagneX each have one thermal prediction for the first condition, compared with the same five reference fields.',
+    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对 100 组等权平均。平均夹角除以 180°，用百分数表示。角误差排名仅计入测完 100 组的方法。NeuralMAG 和 MagneX 各测了首组条件的一条热轨迹，与相同的 5 个参考终态比较。')}</p>`;
 }
 
 const formatCount = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -74,9 +75,9 @@ function showSummaryRow(r) {
     `60 秒内完整交付 0 条。按每 16 步的进度记录，等效轨迹数介于 ${r.interval.join(' 与 ')} 之间。`)
     : t('The final batch counts in proportion to its time inside the 60 s window.',
         '最后一批按落在 60 秒窗口内的耗时比例折算。');
-  const accuracy = r.angle==null ? `<p>${t('No mean angular error is available across all 100 test conditions.',
-    '暂无覆盖全部 100 组测试条件的平均角误差。')}</p>` :
-    `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${t(
+  const accuracy = `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${r.conditions===1 ? t(
+      'One of 100 test conditions, excluded from the angular error ranking. NeuralMAG and MagneX each produced one thermal trajectory for the first test pulse (0.632 ns). We compared the relaxed field with the same five references 3.5 ns after shutoff.',
+      '仅测首组条件（1/100），不参与角误差排名。NeuralMAG 和 MagneX 各运行一条热轨迹，脉冲持续 0.632 ns。撤流 3.5 ns 后，分别与同组 5 个参考终态逐格比较。') : t(
       `Each of the 100 conditions contributes ${r.draws} × 5 prediction–reference pairs. The fields are read out 3.5 ns after the pulse ends.`,
       `100 组条件等权。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
   pop(r.name,`<p>${note} ${methodPaper(r.key)}</p>${roll}
@@ -99,23 +100,21 @@ function summaryTable() {
     const active=sortKey===key, angle=key==='angle';
     return `<th scope="col" aria-sort="${active?(angle?'ascending':'descending'):'none'}">
       <button data-summary-sort="${key}">${summaryTitle(key)} ${angle?'↓':'↑'}
-      <small>${angle?t('100 conditions<span>3.7–4.5 ns</span>','100 组条件<span>3.7–4.5 ns</span>'):t('10 ns · equivalent trajectories','10 ns · 等效轨迹数')}</small></button></th>`;
+      <small>${angle?t('Ranked on 100 cases<span>3.7–4.5 ns</span>','100 组参与排名<span>3.7–4.5 ns</span>'):t('10 ns · equivalent trajectories','10 ns · 等效轨迹数')}</small></button></th>`;
   };
   const row = r => {
     const attr=`data-summary-row="${r.name}"`;
-    const angle=r.angle==null?t('Missing','缺测'):r.angle.toFixed(2)+'%';
+    const angle=r.angle.toFixed(2)+'%';
+    const scope=r.conditions===1 ? t('1 case','单组')+' · ' : '';
     return `<tr><td><button ${attr} class="model-link"><span class="position ${r.rank===1?'best':''}">${r.rank||'–'}</span>${r.name}</button></td>
       <td><button ${attr} aria-label="${r.name} · ${summaryTitle('throughput')} · ${formatCount(r.throughput)}">${r.interval?'≈ ':''}${formatCount(r.throughput)}</button></td>
-      <td><button ${attr} class="${r.angle==null?'unmeasured':''}" aria-label="${r.name} · ${summaryTitle('angle')} · ${angle}">${r.angle==null?'':`<small>${r.degrees.toFixed(2)}°</small>`}${angle}</button></td></tr>`;
+      <td><button ${attr} aria-label="${r.name} · ${summaryTitle('angle')} · ${scope}${r.degrees.toFixed(2)}° · ${angle}"><small>${scope}${r.degrees.toFixed(2)}°</small>${angle}</button></td></tr>`;
   };
   const rows=summaryRanks(sortKey);
   $('score-table').innerHTML=`<div class="scroll"><table class="summary-table by-${sortKey}" aria-label="${label('home')}">
     <thead><tr><th scope="col"><span class="position">#</span>${t('Method','方法')}</th>${head('throughput')}${head('angle')}</tr></thead>
     <tbody>${rows.map(row).join('')}</tbody></table></div>`;
-  $('notes').innerHTML=`<div class="explain">${icon('info',18)}<p>${t(
-    'FNO and U-Net use 1 ns windows. Repeated deterministic evaluations count toward throughput. The last batch is prorated. ≈ indicates solver progress without a complete field. Missing errors are unranked.',
-    'FNO 和 U-Net 按 1 ns 分段接续。确定性模型的重复推理计入吞吐量。尾批按比例折算，≈ 表示仅按求解进度估算。缺测项不参与该列排名。')}
-    <a href="#protocol">${label('protocol')}</a></p></div>`;
+  $('notes').innerHTML='';
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('button');

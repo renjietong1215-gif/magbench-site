@@ -24,7 +24,9 @@ NeuralMAG and MagneX delivered zero complete fields by the cutoff. For each, pol
 
 **Test-set angular error.** For each of 100 Dataset A conditions, apply the specified 0.2–1 ns pulse and evaluate the field 3.5 ns after switch-off. Each condition has five thermal reference fields. For each condition AD, FNO, U-Net, DPOT and CNO each produce one prediction, and FLARE produces five. Pair every prediction with every reference, giving five pairs per deterministic method and 25 for FLARE.
 
-Normalize both vectors at every cell, clamp their dot product to $[-1,1]$ and take its arccosine in degrees. Average the angles over cells and pairs within each condition, then give all 100 conditions equal weight. The percentage is the mean angle divided by 180° and multiplied by 100. Leave the value missing if the full test is unavailable. A single-pulse field RMS or sign check cannot supply this metric.
+Normalize both vectors at every cell, clamp their dot product to $[-1,1]$ and take its arccosine in degrees. Average the angles over cells and pairs within each condition, then give all 100 conditions equal weight. The percentage is the mean angle divided by 180° and multiplied by 100. Only complete 100-condition means receive an angular error rank. A single-pulse field RMS or sign check cannot supply this metric.
+
+**Single-condition measurements.** NeuralMAG and MagneX each produced one trajectory for the same first held-out input. Both used 6,320 pulse steps and 35,000 relaxation steps at 0.1 ps per step. We used the spatial axis convention of the NeuralMAG demagnetization operator and projected the MagneX spectrum onto the Hermitian constraints of the real inverse transform. Each final field was compared with all five references for that input. The table marks both errors as single-condition estimates. In the CSV, `test_conditions` is 1 and `error_rank` is empty. The separate 10 ns throughput measurements are unchanged.
 
 ## Local evaluation kit
 

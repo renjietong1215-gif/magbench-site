@@ -36,11 +36,11 @@ for(const rows of [speed,errors]){
   }
 }
 for(const r of speed) assert.equal(r.rank,1+speed.filter(v=>v.throughput>r.throughput).length);
-for(const r of errors) assert.equal(r.rank,r.angle==null?undefined:
-  1+errors.filter(v=>v.angle!=null && v.angle<r.angle).length);
+for(const r of errors) assert.equal(r.rank,r.conditions!==100?undefined:
+  1+errors.filter(v=>v.conditions===100 && v.angle<r.angle).length);
 for(let i=1;i<models.length;i++){
   assert(speed[i-1].throughput>=speed[i].throughput);
-  assert((errors[i-1].angle??Infinity)<=(errors[i].angle??Infinity));
+  if(errors[i].rank)assert(errors[i-1].rank && errors[i-1].angle<=errors[i].angle);
 }
 for(const [name,throughput,error] of [['AD','576.84','19.98'],['FNO','7188.96','25.06'],['U-Net','2221.34','20.76']]){
   const r=speed.find(r=>r.name===name);
@@ -55,6 +55,7 @@ for(const name of ['DPOT','CNO','FNO','U-Net']){
 for(chinese of [false,true]){
   for(context.sortKey of ['throughput','angle']){
     context.summaryTable();
+    assert.equal(el.notes.innerHTML,'');
     const table=el['score-table'].innerHTML;
     assert.equal((table.match(/class="model-link"/g)||[]).length,8);
     assert.equal((table.match(/class="position best"/g)||[]).length,1);
@@ -70,6 +71,14 @@ for(chinese of [false,true]){
         assert.match(modal.html,chinese?/11 次/:/11 network calls/);
         assert.match(modal.html,r.name==='FNO'?/38,812.22/:/12,150.75/);
       }
+      if (['NeuralMAG','MagneX'].includes(r.name)) {
+        assert.equal(r.conditions,1);
+        assert.equal(r.draws,1);
+        assert.equal(r.degrees.toFixed(2),r.name==='NeuralMAG'?'30.69':'71.14');
+        assert.equal(errors.find(v=>v.name===r.name).rank,undefined);
+        assert(table.includes((chinese?'单组':'1 case')+' · '+r.degrees.toFixed(2)+'°'));
+        assert.match(modal.html,chinese?/不参与角误差排名/:/excluded from the angular error ranking/);
+      } else assert.equal(r.conditions,100);
       if(r.name==='AD'){
         assert.match(modal.html,/14 × 14/);
         assert.match(modal.html,chinese?/最外圈/:/outer ring/);
@@ -102,9 +111,9 @@ const csv = [['method','grid','precision','batch','completed_60s','last_batch','
 for(const r of speed){
   csv.push([r.name,'256x256',r.fp===16?'FP16/FP32':'FP'+r.fp,r.batch,r.complete,r.tail,r.share,
     r.interval?'step_interval_midpoint':'wall_time',r.throughput.toFixed(8),r.rank,
-    r.angle==null?'':100,r.draws,r.angle==null?'':5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
+    r.conditions,r.draws,5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
     errors.find(v=>r.name===v.name).rank,
-    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase','AD':'adaptive_tsit5'})[r.name],
+    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase','AD':'adaptive_tsit5','NeuralMAG':'rk4','MagneX':'rk4'})[r.name],
     ({'FNO':11,'U-Net':11,'FLARE':28})[r.name]]);
 }
 const local=read('downloads/ad-local.csv').trim().split('\n').slice(1).map(line=>line.split(','));
