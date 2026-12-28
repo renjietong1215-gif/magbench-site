@@ -36,11 +36,10 @@ for(const rows of [speed,errors]){
   }
 }
 for(const r of speed) assert.equal(r.rank,1+speed.filter(v=>v.throughput>r.throughput).length);
-for(const r of errors) assert.equal(r.rank,r.conditions!==100?undefined:
-  1+errors.filter(v=>v.conditions===100 && v.angle<r.angle).length);
+for(const r of errors) assert.equal(r.rank,1+errors.filter(v=>v.angle<r.angle).length);
 for(let i=1;i<models.length;i++){
   assert(speed[i-1].throughput>=speed[i].throughput);
-  if(errors[i].rank)assert(errors[i-1].rank && errors[i-1].angle<=errors[i].angle);
+  assert(errors[i-1].angle<=errors[i].angle);
 }
 for(const [name,throughput,error] of [['AD','576.84','19.98'],['FNO','7188.96','25.06'],['U-Net','2221.34','20.76']]){
   const r=speed.find(r=>r.name===name);
@@ -60,6 +59,9 @@ for(chinese of [false,true]){
     assert.equal((table.match(/class="model-link"/g)||[]).length,8);
     assert.equal((table.match(/class="position best"/g)||[]).length,1);
     assert.match(table,chinese?/测试集角误差/:/Test-set angular error/);
+    assert.match(table,chinese?/已测条件均值/:/Mean over tested cases/);
+    assert.doesNotMatch(table,/单组|1 case|Ranked on 100 cases|100 组参与排名/);
+    assert.equal((table.match(/<small>[0-9.]+°<\/small>/g)||[]).length,8);
     assert.match(table,chinese?/60 秒吞吐量/:/60 s throughput/);
     assert.doesNotMatch(table,/Schaffer|CNO-FM|DPOT-Ti|P2|1,024|新旧|旧版|新版/i);
     assert.match(context.summaryRules(),/3\.7–4\.5 ns/);
@@ -75,9 +77,9 @@ for(chinese of [false,true]){
         assert.equal(r.conditions,1);
         assert.equal(r.draws,1);
         assert.equal(r.degrees.toFixed(2),r.name==='NeuralMAG'?'30.69':'71.14');
-        assert.equal(errors.find(v=>v.name===r.name).rank,undefined);
-        assert(table.includes((chinese?'单组':'1 case')+' · '+r.degrees.toFixed(2)+'°'));
-        assert.match(modal.html,chinese?/不参与角误差排名/:/excluded from the angular error ranking/);
+        assert.equal(errors.find(v=>v.name===r.name).rank,r.name==='NeuralMAG'?1:8);
+        assert(modal.html.includes('1/100'));
+        assert.doesNotMatch(modal.html,/不参与角误差排名|excluded from the angular error ranking/);
       } else assert.equal(r.conditions,100);
       if(r.name==='AD'){
         assert.match(modal.html,/14 × 14/);

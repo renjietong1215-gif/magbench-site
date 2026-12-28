@@ -18,7 +18,7 @@ const summaryRows = [
   angle:r.degrees==null ? null : r.degrees/180*100}));
 
 function summaryRanks(metric) {
-  const qualifies=r=>r[metric]!=null && (metric!=='angle' || r.conditions===100);
+  const qualifies=r=>Number.isFinite(r[metric]);
   const eligible=summaryRows.filter(r=>r.grid===256 && qualifies(r));
   const compare=(a,b)=>metric==='angle' ? a.angle-b.angle : b.throughput-a.throughput;
   const rankedRows=eligible.sort(compare).map((r,_,rows)=>({
@@ -41,8 +41,8 @@ function summaryRules() {
     <h3>${summaryTitle('angle')} ↓</h3>
     <p>${t('Dataset A has 100 test conditions with five thermal reference fields each. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns. The 10 ns run measures throughput only.',
     'Dataset A 测试集有 100 组条件，每组 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。10 ns 任务只用于测速。')}</p>
-    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then give all conditions equal weight. Divide the mean angle by 180° and express it as a percentage. Only results covering all 100 conditions enter the angular error ranking. NeuralMAG and MagneX each have one thermal prediction for the first condition, compared with the same five reference fields.',
-    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对 100 组等权平均。平均夹角除以 180°，用百分数表示。角误差排名仅计入测完 100 组的方法。NeuralMAG 和 MagneX 各测了首组条件的一条热轨迹，与相同的 5 个参考终态比较。')}</p>`;
+    <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then average equally over the conditions measured for each method. Divide the mean angle by 180° and express it as a percentage. All eight methods are ranked by this mean. NeuralMAG and MagneX cover the first condition only, with one thermal prediction each. The other six methods cover all 100 conditions.',
+    '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对各方法已测的条件等权平均。平均夹角除以 180°，用百分数表示。八种方法按实测均值从低到高排名。NeuralMAG 和 MagneX 各测了首个条件的一条热轨迹，其余六种方法均覆盖 100 组条件。')}</p>`;
 }
 
 const formatCount = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -76,8 +76,8 @@ function showSummaryRow(r) {
     : t('The final batch counts in proportion to its time inside the 60 s window.',
         '最后一批按落在 60 秒窗口内的耗时比例折算。');
   const accuracy = `<p><b>${r.degrees.toFixed(4)}° / 180° ≈ ${r.angle.toFixed(2)}%</b></p><p>${r.conditions===1 ? t(
-      'One of 100 test conditions, excluded from the angular error ranking. NeuralMAG and MagneX each produced one thermal trajectory for the first test pulse (0.632 ns). We compared the relaxed field with the same five references 3.5 ns after shutoff.',
-      '仅测首组条件（1/100），不参与角误差排名。NeuralMAG 和 MagneX 各运行一条热轨迹，脉冲持续 0.632 ns。撤流 3.5 ns 后，分别与同组 5 个参考终态逐格比较。') : t(
+      'This mean covers the first test condition (1/100). NeuralMAG and MagneX each produced one thermal trajectory for the first test pulse (0.632 ns). We compared the relaxed field with the same five references 3.5 ns after shutoff.',
+      '该均值取自首个测试条件（1/100）。NeuralMAG 和 MagneX 各运行一条热轨迹，脉冲持续 0.632 ns。撤流 3.5 ns 后，分别与同组 5 个参考终态逐格比较。') : t(
       `Each of the 100 conditions contributes ${r.draws} × 5 prediction–reference pairs. The fields are read out 3.5 ns after the pulse ends.`,
       `100 组条件等权。每组 ${r.draws} 次预测与 5 个参考终态逐一配对，均在撤流 3.5 ns 后读出。`)}</p>`;
   pop(r.name,`<p>${note} ${methodPaper(r.key)}</p>${roll}
@@ -86,8 +86,8 @@ function showSummaryRow(r) {
     <p>${progress} ${t('Batch size','主批量')} ${r.batch} · ${r.fp===16?'FP16 / FP32':'FP'+r.fp}</p>
     <h3>${summaryTitle('angle')}</h3>${accuracy}
     ${r.name==='AD' ? `<h3>${t('Separate check · 12 local pulses','独立复测 · 12 组局域脉冲')}</h3>
-    <p>${t('The same AD weights were evaluated on one initial field with local pulses at four sites. Each condition pairs one prediction with 300 MuMax3 reference fields. This check is separate from the 100-condition ranking.',
-      '使用同一份 AD 权重，在同一初态的四个位置施加局域脉冲。每组用 1 个预测场与 300 个 MuMax3 参考场逐一比较。这 12 组结果单独报告，不计入首页 100 组测试排名。')}</p>
+    <p>${t('The same AD weights were evaluated on one initial field with local pulses at four sites. Each condition pairs one prediction with 300 MuMax3 reference fields. This check is separate from the leaderboard.',
+      '使用同一份 AD 权重，在同一初态的四个位置施加局域脉冲。每组用 1 个预测场与 300 个 MuMax3 参考场逐一比较。这 12 组结果单独报告，不计入首页排名。')}</p>
     <p>${t('Mean angular error at pulse shutoff','通电末平均夹角')} <b>29.49°</b><br>
     ${t('Mean angular error after 3.5 ns of relaxation','撤流 3.5 ns 后平均夹角')} <b>32.54°</b></p>
     <p><a download href="downloads/ad-local.csv">${t('Download the local pulse results (CSV)','下载局域脉冲汇总（CSV）')}</a></p>` : ''}
@@ -100,15 +100,14 @@ function summaryTable() {
     const active=sortKey===key, angle=key==='angle';
     return `<th scope="col" aria-sort="${active?(angle?'ascending':'descending'):'none'}">
       <button data-summary-sort="${key}">${summaryTitle(key)} ${angle?'↓':'↑'}
-      <small>${angle?t('Ranked on 100 cases<span>3.7–4.5 ns</span>','100 组参与排名<span>3.7–4.5 ns</span>'):t('10 ns · equivalent trajectories','10 ns · 等效轨迹数')}</small></button></th>`;
+      <small>${angle?t('Mean over tested cases<span>3.7–4.5 ns</span>','已测条件均值<span>3.7–4.5 ns</span>'):t('10 ns · equivalent trajectories','10 ns · 等效轨迹数')}</small></button></th>`;
   };
   const row = r => {
     const attr=`data-summary-row="${r.name}"`;
     const angle=r.angle.toFixed(2)+'%';
-    const scope=r.conditions===1 ? t('1 case','单组')+' · ' : '';
     return `<tr><td><button ${attr} class="model-link"><span class="position ${r.rank===1?'best':''}">${r.rank||'–'}</span>${r.name}</button></td>
       <td><button ${attr} aria-label="${r.name} · ${summaryTitle('throughput')} · ${formatCount(r.throughput)}">${r.interval?'≈ ':''}${formatCount(r.throughput)}</button></td>
-      <td><button ${attr} aria-label="${r.name} · ${summaryTitle('angle')} · ${scope}${r.degrees.toFixed(2)}° · ${angle}"><small>${scope}${r.degrees.toFixed(2)}°</small>${angle}</button></td></tr>`;
+      <td><button ${attr} aria-label="${r.name} · ${summaryTitle('angle')} · ${r.degrees.toFixed(2)}° · ${angle}"><small>${r.degrees.toFixed(2)}°</small>${angle}</button></td></tr>`;
   };
   const rows=summaryRanks(sortKey);
   $('score-table').innerHTML=`<div class="scroll"><table class="summary-table by-${sortKey}" aria-label="${label('home')}">
