@@ -131,3 +131,29 @@ const file='downloads/summary.csv';
 if(process.argv.includes('--write-csv'))fs.writeFileSync(path.join(root,file),expected);
 assert.equal(read(file).replaceAll('\r\n','\n'),expected);
 console.log('Verified eight full-grid methods, time and solver fractions, angle ranks, bilingual details and summary CSV.');
+
+// Exercise the same method dialogs reached from the dimension tables and weights page.
+const details = vm.createContext({location:{protocol:'file:'},window:{},document:{addEventListener(){}},assert,
+  dialog:{open:true,innerHTML:''}});
+for(const script of ['reports','results','checkpoints','methods','scoring','dimensions','summary','board'])
+  vm.runInContext(read(script+'.js'),details);
+vm.runInContext(read('app.js').split('function chrome()')[0],details);
+vm.runInContext(`
+for (zh of [true,false]) {
+  for (const n of names) {
+    for(const fromFiles of [true,false]){
+      showRun(n,fromFiles);
+      const body=dialog.innerHTML;
+      assert.doesNotMatch(body,/物理表现分|得分 × 权重|贡献|Physical score|Points × weight|Contribution|NaN|undefined/i);
+      assert.equal((body.match(/data-part=/g)||[]).length,5);
+      assert.equal((body.match(/class="file-link"/g)||[]).length,checkpoints(n).length);
+    }
+    for (const d of physical) {
+      showDimension(n,d);
+      assert.doesNotMatch(dialog.innerHTML,/物理表现分|贡献|Physical score|Contribution|NaN|undefined/i);
+      assert(dialog.innerHTML.includes('data-raw='));
+    }
+  }
+}
+`,details);
+console.log('Verified model dialogs, raw measurements and reference downloads in both languages.');

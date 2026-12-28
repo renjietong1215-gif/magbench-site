@@ -1,28 +1,24 @@
 'use strict';
-const rules=window.scoreRules, dims=Object.keys(rules.groups), cfg=window.scoreConfig;
+const rules=window.scoreRules, dims=Object.keys(rules.groups);
 const physical=dims.filter(k=>k!=='cost');
-const qualityShare=d=>100*cfg[d]/physical.reduce((s,k)=>s+cfg[k],0);
-const shareLabel=d=>d==='cost'?t('Diagnostics','诊断指标'):+qualityShare(d).toFixed(3)+'%';
-const qualityRanks=window.publicRanks(cfg,'quality');
 const runs=window.measuredRuns, names=Object.keys(runs);
-const totals=Object.fromEntries(qualityRanks.map(r=>[r.name,{quality:r.total,...r.scores}]));
 const dimTitle=d=>({
- summary:t('Speed and error','速度与误差'),quality:t('Physical score','物理表现分'),physics:t('Physics','物理一致性'),
+ summary:t('Speed and error','速度与误差'),physics:t('Physics','物理一致性'),
  texture:t('Spin texture','自旋纹理'),symmetry:t('Symmetry','对称性'),thermal:t('Thermal','热涨落'),
  generalization:t('Generalization','跨条件泛化'),cost:t('Compute','计算成本'),controls:t('Controls','对照基线')
 })[d];
 function dimText(d){
   return ({
-   physics:t('Nine equally weighted checks cover thin films, thermal spins and domain walls. Each uses the mean over its own conditions. Pass counts are shown separately.','薄膜、热自旋和畴壁各有三项检验。每项先计算条件均分，九项的相对得分等权汇总。通过数单列展示。'),
-   texture:t('At 500 ps, do films with identical mean magnetization respond differently to opposite local tilts? We test 24 materials, 13 fields and both orientations. Only response error enters the score.','初态平均磁化相同，局部倾角相反，500 ps 后薄膜的响应有何差异？测量 24 种材料、13 个场强和两种朝向。仅用响应误差计分。'),
-   symmetry:t('Reflect both film and drive, then map the output back. Mirror error and the number of correct energy orders in both orientations each carry half the weight.','将薄膜和驱动一起反射，再把预测结果映回原坐标。镜像误差与两种朝向都排对能量顺序的对数各占一半。'),
-   thermal:t('For each of 33 inputs, compare 1,024 sampled endpoints with an independent RK4 ensemble. Energy distance, longitudinal distribution error and the four-budget mean of probability scores each count one third.','33 个输入各采样 1,024 次，与独立 RK4 参考分布比较。能量距离、纵向分布误差、四种采样预算下概率得分的均值各占三分之一。'),
-   generalization:t('At 500 ps, pair 96 base inputs with each of seven changes. Changed-field error E and response R each carry half the weight. The base error is for context.','在 500 ps，将 96 个基准输入与七种变化逐一配对。变化后的场误差 E 和响应得分 R 各占一半，分别对七项等权汇总。基准误差只作参照。'),
+   physics:t('Nine checks cover thin films, thermal spins and domain walls. Each uses the mean over its own conditions. Pass counts are shown separately.','薄膜、热自旋和畴壁各有三项检验。每项先计算条件均分，通过数单列展示。'),
+   texture:t('At 500 ps, do films with identical mean magnetization respond differently to opposite local tilts? We test 24 materials, 13 fields and both orientations.','初态平均磁化相同，局部倾角相反，500 ps 后薄膜的响应有何差异？测量 24 种材料、13 个场强和两种朝向。'),
+   symmetry:t('Reflect both film and drive, then map the output back. Measure the mirror error and count pairs with the correct energy order in both orientations.','将薄膜和驱动一起反射，再把预测结果映回原坐标。记录镜像误差和两种朝向下能量顺序都正确的配对数。'),
+   thermal:t('For each of 33 inputs, compare 1,024 sampled endpoints with an independent RK4 ensemble. Compare energy distance, longitudinal distribution error and probability error at four sampling budgets.','33 个输入各采样 1,024 次，与独立 RK4 参考分布比较。记录能量距离、纵向分布误差和四种采样预算下的概率误差。'),
+   generalization:t('At 500 ps, pair 96 base inputs with each of seven changes. Measure field error E and response R for each change. The base error is for context.','在 500 ps，将 96 个基准输入与七种变化逐一配对。逐项计算变化后的场误差 E 和响应得分 R。基准误差只作参照。'),
    cost:t('Compare latency, throughput and GPU memory at 0.5 and 5 ns, and field error at 0.5 ns.','比较 0.5 和 5 ns 的延迟、吞吐量、显存占用，以及 0.5 ns 的场误差。')
   })[d];
 }
 function rubric(){
- return t('The physical score combines five dimensions. On each physical metric, compare the eight models at the displayed precision. Average tied places and award 100 × (8 − place) / 7 points. Combine the five scores with the weights below.','物理表现分由五个维度加权计算。每项物理指标按展示精度排列八个模型，并列取所占名次的平均值，单项相对分为 100 × (8 − 平均名次) / 7。五维得分按下列权重汇总。');
+ return t('On each physical metric, compare the eight models at the displayed precision. Average tied places and award 100 × (8 − place) / 7 points.','每项物理指标按展示精度排列八个模型，并列取所占名次的平均值，单项相对分为 100 × (8 − 平均名次) / 7。');
 }
 function metricBook(){
  const book={};

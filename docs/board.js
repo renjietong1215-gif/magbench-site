@@ -3,11 +3,9 @@ let view='summary',sortKey='throughput',passMode=false;
 const checkpoints = n=>window.weights.filter(w=>w.model===n);
 const release=()=>repo+'/releases/download/p2-v2/';
 const methodPaper=n=>`<a class="paper" href="${window.methodInfo[n].paper}" target="_blank" rel="noopener">${t('Paper','论文')}${window.methodInfo[n].preprint?t(' · preprint',' · 预印本'):''} ↗</a>`;
-const scoreKeys=()=>['quality',...physical];
 const metricsOf=d=>Object.values(metricBook()).filter(x=>x.d===d);
 function fmtValue(k,v){
  if(v==null)return '—';
- if(scoreKeys().includes(k))return number(v);
  const x=metricBook()[k];
  if(['dual_accuracy','mean_accuracy','coverage'].includes(k))return (100*v).toFixed(3)+'%';
  return v.toFixed(rules.digits(k))+x.unit;
@@ -17,13 +15,13 @@ function groupKeys(d){
  if(d==='controls'||d==='physics')return Array.from({length:9},(_,i)=>(passMode?'passG':'G')+(i+1));
  return metricsOf(d).map(v=>v.key);
 }
-const isHigher=k=>scoreKeys().includes(k)||rules.high(k);
+const isHigher=k=>rules.high(k);
 const isNeutral=k=>!!metricBook()[k]?.neutral;
 const displayTitle=k=>dimTitle(k)||metricBook()[k].title;
 const direction=k=>isNeutral(k)?'':isHigher(k)?'↑':'↓';
-const raw=(n,k)=>scoreKeys().includes(k)?totals[n][k]:runs[n][k];
+const raw=(n,k)=>runs[n][k];
 function sortedRows(k){
- const v=n=>scoreKeys().includes(k)?+raw(n,k).toFixed(2):rules.rounded(raw(n,k),k);
+ const v=n=>rules.rounded(raw(n,k),k);
  const order=names.slice().sort((a,b)=>(v(b)-v(a))*(isHigher(k)?1:-1));
  return order.map((n,i)=>({n,rank:1+order.findIndex(m=>v(m)===v(n))}));
 }
@@ -37,7 +35,7 @@ function weightList(n){
  }).join('')}</div>`;
 }
 function weightPage(){
- return lead(t('Reference weights','参考权重'),t('These PyTorch weights are for the six evaluation dimensions. Select a method and system to download its state dictionary.','这里的参考权重用于六维评测。请选择方法和物理体系，下载对应的 PyTorch 状态字典。'))+
+ return lead(t('Reference weights','参考权重'),t('These PyTorch weights reproduce the P2 v2 measurements. The 256 × 256 summary uses separate model configurations. Select a method and system to download its state dictionary.','这些权重对应 P2 v2 分项评测。256 × 256 首页榜单使用单独的模型配置。请选择方法和物理体系，下载对应的 PyTorch 状态字典。'))+
  `<div class="actions"><a class="btn" href="downloads/weights.json" download>${icon('file')}${t('Manifest','文件清单')} · JSON</a>
  <a class="btn" href="${release()}SHA256SUMS">${icon('download')}SHA256SUMS</a><a href="NOTICES.txt">${t('Notices','版权声明')}</a></div>
  <div class="weight-list">${names.map((n,i)=>`<section><div class="method-line"><button class="model-link" data-run="${i}">${methodName(n)} ${icon('more',15)}</button>${methodPaper(n)}</div>
@@ -55,26 +53,19 @@ function pop(title,content,tag='MagBench'){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
-function subBreakdown(n,d){
- const data=runs[n], book=metricBook();
- return `<p>${dimText(d)}</p><div class="stat-list">${rules.groups[d].map(group=>group.map(k=>`<button data-raw="${k}" data-idx="${names.indexOf(n)}"><span>${book[k].title} ${direction(k)}</span><b>${fmtValue(k,data[k])}</b><em>${number(rules.points(data,k))} ${t('pts','分')} ›</em></button>`).join('')).join('')}</div>`;
-}
 function showDimension(n,d){
- const value=totals[n][d];
- pop(`${dimTitle(d)} · ${number(value)}`,
- `<div class="interpret"><b>${methodName(n)} · ${number(value)} × ${shareLabel(d)} = ${number(value*qualityShare(d)/100)}</b>
- <p>${t('Contribution to physical performance. Open any row below for the raw measurement.','该维度对物理表现分的贡献。点击下方任一行可看原始测量。')}</p></div>
- ${subBreakdown(n,d)}<p>${rubric()}</p>
- <div class="actions"><button class="btn small" data-run="${names.indexOf(n)}">${methodName(n)}</button><a class="btn small" data-close href="#rank-${d}">${t('Compare models','比较模型')}</a></div>`,methodName(n));
+ const idx=names.indexOf(n);
+ const measurements=metricsOf(d).filter(m=>!m.key.startsWith('passG'));
+ pop(dimTitle(d),`<p>${dimText(d)}</p>
+ <div class="stat-list">${measurements.map(m=>`<button data-raw="${m.key}" data-idx="${idx}"><span>${m.title} ${direction(m.key)}</span><b>${fmtValue(m.key,runs[n][m.key])}</b><em>›</em></button>`).join('')}</div>
+ <div class="actions"><button class="btn small" data-run="${idx}">${methodName(n)}</button><a class="btn small" data-close href="#rank-${d}">${t('Compare models','比较模型')}</a></div>`,methodName(n));
 }
 function showRun(n,onlyWeights=false){
- const info=window.methodInfo[n],row=totals[n];
+ const info=window.methodInfo[n];
  const files=`<h3>${label('weights')}</h3>${weightList(n)}<a href="#weights" data-close>${t('Download guide and checksums','下载说明及校验值')} →</a>`;
- const stats=`<h3>${dimTitle('quality')} · ${number(row.quality)} / 100</h3>
- <div class="stat-list"><div><span>${t('Dimension','维度')}</span><span>${t('Points × weight','得分 × 权重')}</span><span>${t('Contribution','贡献')}</span></div>
- ${physical.map(d=>`<button data-part="${d}" data-idx="${names.indexOf(n)}"><span>${dimTitle(d)}</span><b>${number(row[d])} × ${shareLabel(d)}</b><em>${number(row[d]*qualityShare(d)/100)} ›</em></button>`).join('')}</div>
- <p>${t('Select a dimension to inspect its measurements. Contributions use unrounded scores.','点击维度查看实测指标。各项贡献按未舍入分数计算。')}</p>`;
- pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+stats:stats+files}`,dimTitle('quality'));
+ const measurements=`<h3>${t('Measurements','实测指标')}</h3>
+ <div class="metric-links">${physical.map(d=>`<button class="local-item" data-part="${d}" data-idx="${names.indexOf(n)}">${dimTitle(d)} ↗</button>`).join('')}</div>`;
+ pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+measurements:measurements+files}`, t('Evaluation kit · P2 v2','独立评测包 · P2 v2'));
 }
 function showMetric(k,n=null,local=null){
  const q=metricBook()[k],d=q.d;
@@ -102,8 +93,8 @@ function legacyNote(){
  return t('The 0.5 and 5 ns measurements are historical diagnostics. They do not affect rankings.','0.5 和 5 ns 数据为历史测试，均不影响排名。');
 }
 function overviewInfo(){
- return `<p>${rubric()}</p>${physical.map(d=>`<h3><a href="#rank-${d}" data-close>${dimTitle(d)} · ${shareLabel(d)} ↗</a></h3><p>${dimText(d)}</p>`).join('')}
- <p>${t('These independent measurements use one fixed fit per model and system. Pretraining and supervision differ. The open evaluation is retrospective.','每种模型在每个体系固定使用一套权重独立复测。各方法的预训练和监督条件有差异。这是开放测试集上的回顾性比较。')}</p>`;
+ return `<p>${rubric()}</p>${physical.map(d=>`<h3><a href="#rank-${d}" data-close>${dimTitle(d)} ↗</a></h3><p>${dimText(d)}</p>`).join('')}
+ <p>${t('The P2 v2 evaluation uses a fixed checkpoint for each model and system. Its film grid is 128 × 32. The 256 × 256 summary uses separate checkpoints and inference settings.','P2 v2 分项评测对每个模型和体系固定一份权重，薄膜网格为 128 × 32。首页 256 × 256 测试另有权重和推理配置。')}</p>`;
 }
 function validateLocal(input){
  const fail=()=>{throw Error(t('Invalid MagBench report.','这份报告未通过格式校验。'))};
@@ -207,7 +198,7 @@ function table(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if(d.rules!==undefined)pop(t('Physical performance','物理表现'),overviewInfo());
+ if(d.rules!==undefined)pop(t('Evaluation dimensions','分项评测'),overviewInfo());
  if(d.guide)pop(dimTitle(d.guide),`<p>${dimText(d.guide)}</p><p>${rubric()}</p>${metricLinks(d.guide)}`);
  if(d.run!==undefined)showRun(names[d.run]);
  if(d.files!==undefined)showRun(names[d.files],true);
@@ -227,5 +218,5 @@ function dimensionTasks(){
  return lead(label('tasks'),t('Select a metric to see how it is measured and compare the results.','选择指标，查看测量方法和各模型的实测结果。'))+
  `<div class="dimension-block"><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>
  <p>${t('One H200 delivers 10 ns endpoints. The angular error uses the scheduled endpoints of the measured conditions.','在单张 H200 上测量交付 10 ns 终态的吞吐量，按已测条件各自的终态时刻计算角误差。')}</p>
- <button class="local-item" data-summary-rules>${t('Measurement details','测量方法')}</button></div>`+dims.map(d=>`<div class="dimension-block"><h2><a href="#rank-${d}">${dimTitle(d)} · ${shareLabel(d)} ↗</a></h2><p>${dimText(d)} ${d==='cost'?legacyNote():''}</p>${metricLinks(d)}</div>`).join('')+`<a class="local-item" href="#rank-controls">${dimTitle('controls')} ↗</a>`;
+ <button class="local-item" data-summary-rules>${t('Measurement details','测量方法')}</button></div>`+dims.map(d=>`<div class="dimension-block"><h2><a href="#rank-${d}">${dimTitle(d)} ↗</a></h2><p>${dimText(d)} ${d==='cost'?legacyNote():''}</p>${metricLinks(d)}</div>`).join('')+`<a class="local-item" href="#rank-controls">${dimTitle('controls')} ↗</a>`;
 }

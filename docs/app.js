@@ -109,7 +109,7 @@ function command(k){
 function protocol(){
   return lead(t('Evaluation protocol','评分规则'),t('The 256 × 256 leaderboard ranks methods by 60-second throughput or test-set angular error. Higher throughput and smaller angular error are better. Each column ranks methods independently.','256 × 256 榜单可按 60 秒吞吐量或测试集角误差独立排序。吞吐量越高越好，角误差越小越好。'))+`
   <article><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>${summaryRules()}
-  <h2>${t('Physical performance','物理表现')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
+  <h2>${t('Evaluation dimensions','分项评测')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
   <p>${t('At the tolerance boundary a condition scores 50. Missing a required domain-wall feature scores zero. Invalid shapes, nonfinite values and zero vectors stop the run.','误差恰好等于容差时得 50 分。缺失必需的畴壁特征记零分。形状不符、非有限值或零向量都会中止评测。')}</p>

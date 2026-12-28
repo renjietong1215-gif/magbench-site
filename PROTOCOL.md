@@ -20,7 +20,7 @@ A [separate local pulse check](docs/downloads/ad-local.csv) uses the same AD wei
 
 **Equivalent throughput in 60 seconds.** Each run uses a single NVIDIA H200. After warm-up, repeat the first Dataset A test case from the same initial field with the same current pulse. Continue with the current off until 10 ns total and return the full terminal field to host memory. Transfers and synchronization are timed. Count all fields delivered within 60 seconds. For methods trained with 3.5 ns of relaxation, the timing workload extends past that interval. The separate angular error does not measure accuracy at 10 ns. For a batch of size $B$ spanning the cutoff, add $B(60-t_0)/(t_1-t_0)$ field equivalents, where $t_0$ and $t_1$ are its start and finish times in seconds from the start of timing.
 
-NeuralMAG and MagneX delivered zero complete fields by the cutoff. For each, poll integration progress every 16 steps. If the observations bracketing 60 seconds give completed fractions $f_0$ and $f_1$ of a 10 ns trajectory, estimate the work completed across the batch as $32(f_0+f_1)/2$ field equivalents.
+The NeuralMAG and MagneX timing runs predate their respective axis and spectral corrections. Both angular errors use the corrected operators. NeuralMAG and MagneX delivered zero complete fields by the cutoff. For each, poll integration progress every 16 steps. If the observations bracketing 60 seconds give completed fractions $f_0$ and $f_1$ of a 10 ns trajectory, estimate the work completed across the batch as $32(f_0+f_1)/2$ field equivalents.
 
 **Test-set angular error.** For each of 100 Dataset A conditions, apply the specified 0.2–1 ns pulse and evaluate the field 3.5 ns after switch-off. Each condition has five thermal reference fields. For each condition AD, FNO, U-Net, DPOT and CNO each produce one prediction, and FLARE produces five. Pair every prediction with every reference, giving five pairs per deterministic method and 25 for FLARE.
 
@@ -215,7 +215,7 @@ The historical measurements used one NVIDIA H200 in eager mode. At both horizons
 
 ## Leaderboard scoring
 
-The 128 × 32 pulse and physical performance tables rank a fixed cohort of [eight fitted models](README.md#methods) independently. Local reports and CPU controls leave these rankings unchanged. The [homepage summary](#homepage-summary) uses separate workloads and metrics.
+The P2 v2 tables report measurements for [eight methods](README.md#methods) on thin films, single spins and domain walls. Each model uses a fixed checkpoint per system. The film tests use a 128 × 32 grid. The [homepage summary](#homepage-summary) uses a separate 256 × 256 workload. A shared method name does not establish that two runs used the same checkpoint or inference code. Local reports and CPU controls leave published rankings unchanged.
 
 ### Speed
 
@@ -227,19 +227,9 @@ The [scoring code](docs/scoring.js) converts each physical measurement into rela
 
 1. Round raw values using JavaScript `toFixed` before comparing. Use integer counts, two decimal places for G1–G9, R and percentage points, and five for the remaining scored values.
 2. Assign places from 1 to 8. Tied values share the average of the places they occupy. A place $p$ earns $100(8-p)/7$ points. For example, two models tied for first each receive place 1.5 and approximately 92.86 points.
-3. Calculate the physical performance score from unrounded points as described below. Rank scores in descending order at two decimal places. Equal displayed scores share a rank and the next rank skips the occupied places, as in 1, 1, 3.
+3. The table ranks the selected metric. Equal displayed values share a rank and the next rank skips occupied places, as in 1, 1, 3. The relative points in a metric's detail view describe that metric alone.
 
-The physical score uses five dimensions. Average relative points equally within each group, then average the groups equally within each dimension. For example, the four probability errors together account for one-third of the thermal score. Arrows indicate which values rank higher.
-
-| Dimension | Weight | Equally weighted groups |
-|---|---:|---|
-| Physics | 33.325% | Nine check means G1–G9 ↑ |
-| Spin texture | 16.675% | `mean_error` ↓ |
-| Symmetry | 11.100% | `mirror` ↓ · `both` ↑ |
-| Thermal fluctuations | 16.675% | `energy_x1000` ↓ · `Iz_x1000` ↓ · four probability errors ↓ |
-| Generalization | 22.225% | Seven changed-field errors E ↓ · seven response scores R ↑ |
-
-Normalize the five weights to sum to 100% and calculate the weighted mean of the five unrounded dimension scores. The table gives the launch weights. Pass counts, `base_E` and other unlisted metrics are diagnostics. Inspect raw errors and pass counts to judge whether a model meets a physical tolerance.
+Read each column in the direction of its arrow. Inspect raw errors and pass counts to judge whether a model meets a physical tolerance. The combined CSV contains the same six sets of measurements as the individual downloads.
 
 ## Reference data
 
