@@ -64,9 +64,7 @@ function showSummaryRow(r) {
       '在 RK4 积分过程中，用训练好的退磁算子计算退磁场。')
   }[r.name];
   const direct = {FNO:['38,812.22','24.08%'],'U-Net':['12,150.75','18.52%']}[r.name];
-  const roll = direct ? `<p>${t('The 10 ns run uses ten consecutive 1 ns windows. The first splits at current shutoff, giving 11 network calls. Each prediction feeds the next call. Only the last field returns to the host. Accuracy follows the same schedule with a shorter last interval if needed.',
-    '10 ns 分成连续 10 个 1 ns 区间。首个区间在撤流时分成两段，共调用网络 11 次。每次接入自己的预测，只回传最后一帧。测试集沿用相同分段规则，末段按剩余时长计算。')}</p>
-    <p>${t(`The training target was 3.5 ns after shutoff. With the same weights and just two calls, one per physical phase, throughput was ${direct[0]} per 60 s and test error was ${direct[1]}. The 10 ns timing in that comparison extrapolated beyond the trained relaxation time.`,
+  const roll = direct ? `<p>${t(`The training target was 3.5 ns after shutoff. With the same weights and just two calls, one per physical phase, throughput was ${direct[0]} per 60 s and test error was ${direct[1]}. The 10 ns timing in that comparison extrapolated beyond the trained relaxation time.`,
     `训练目标是撤流 3.5 ns 后的场。使用相同权重、通电和撤流各预测一次时，60 秒吞吐量为 ${direct[0]}，测试集角误差为 ${direct[1]}。该对照在 10 ns 测速时需要外推到更长的撤流时间。`)}</p>` : '';
   const progress = r.interval ? t(
     `No full field returned by 60 s. The 16-step polling interval bounds the equivalent count between ${r.interval.join(' and ')}.`,

@@ -71,8 +71,7 @@ for(chinese of [false,true]){
       assert(!modal.html.includes('1/100'));
       assert(modal.html.includes(chinese?`共测 ${r.conditions} 组条件`:`We evaluated ${r.conditions} test condition`));
       if(['FNO','U-Net'].includes(r.name)){
-        assert.match(modal.html,/1 ns/);
-        assert.match(modal.html,chinese?/11 次/:/11 network calls/);
+        assert.doesNotMatch(modal.html,/10 ns 分成连续|ten consecutive 1 ns windows|11 次|11 network calls/);
         assert.match(modal.html,r.name==='FNO'?/38,812.22/:/12,150.75/);
       }
       if (['NeuralMAG','MagneX'].includes(r.name)) {
