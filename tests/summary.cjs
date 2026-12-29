@@ -75,10 +75,18 @@ for(chinese of [false,true]){
         assert.match(modal.html,r.name==='FNO'?/38,812.22/:/12,150.75/);
       }
       if (['NeuralMAG','MagneX'].includes(r.name)) {
-        assert.equal(r.conditions,1);
+        assert.equal(r.conditions,12);
+        assert(modal.html.includes('180°') && modal.html.includes('local-film.csv'));
+        assert(modal.html.includes('physical-nine.csv'));
+        const local=fs.readFileSync(path.join(__dirname,'../docs/downloads/local-film.csv'),'utf8').trim().split('\n');
+        const fields=local[0].split(','), rec=local.find(s=>s.startsWith(r.name+',')).split(',');
+        for (const name of ['pulse_angle_deg','relax_angle_deg']) {
+          assert(modal.html.includes(Number(rec[fields.indexOf(name)]).toFixed(2)+'°'));
+        }
+        assert.equal(r.throughput.toFixed(5),r.name==='NeuralMAG'?'0.21248':'0.24832');
         assert.equal(r.draws,1);
-        assert.equal(r.degrees.toFixed(2),r.name==='NeuralMAG'?'30.69':'71.14');
-        assert.equal(errors.find(v=>v.name===r.name).rank,r.name==='NeuralMAG'?1:8);
+        assert.equal(r.degrees.toFixed(2),r.name==='NeuralMAG'?'54.04':'74.61');
+        assert.equal(errors.find(v=>v.name===r.name).rank,r.name==='NeuralMAG'?7:8);
         assert.doesNotMatch(modal.html,/不参与角误差排名|excluded from the angular error ranking/);
       } else assert.equal(r.conditions,100);
       if(r.name==='AD'){
@@ -115,8 +123,8 @@ for(const r of speed){
     r.interval?'step_interval_midpoint':'wall_time',r.throughput.toFixed(8),r.rank,
     r.conditions,r.draws,5,r.degrees?.toFixed(8),r.angle?.toFixed(8),
     errors.find(v=>r.name===v.name).rank,
-    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase','AD':'adaptive_tsit5','NeuralMAG':'rk4','MagneX':'rk4'})[r.name],
-    ({'FNO':11,'U-Net':11,'FLARE':28})[r.name]]);
+    ({'FNO':'chained_1ns','U-Net':'chained_1ns','FLARE':'ralston_7_per_phase','AD':'adaptive_tsit5','NeuralMAG':'rk4_c2','MagneX':'rk4_c2'})[r.name],
+    ({'FNO':11,'U-Net':11,'FLARE':28,'NeuralMAG':800000,'MagneX':800000})[r.name]]);
 }
 const local=read('downloads/ad-local.csv').trim().split('\n').slice(1).map(line=>line.split(','));
 assert.equal(local.length,2);
@@ -157,3 +165,39 @@ for (zh of [true,false]) {
 }
 `,details);
 console.log('Verified model dialogs, raw measurements and reference downloads in both languages.');
+
+// Paper downloads contain method-level aggregates, with independent scopes.
+function aggregates(file, n) {
+  assert(read('app.js').includes('downloads/'+file+'.csv'));
+  const [head,...rows]=read('downloads/'+file+'.csv').trim().split(/\r?\n/).map(s=>s.split(','));
+  assert.equal(rows.length,n);
+  assert(!/seed|input_id|case_id|sha256|path|checkpoint|condition_number/.test(head.join(',')));
+  return rows.map(row=>{
+    assert.equal(row.length,head.length);
+    return Object.fromEntries(head.map((k,i)=>[k,row[i]]));
+  });
+}
+const localFilm=aggregates('local-film',8);
+const gates=aggregates('physical-nine',81);
+const rotation=aggregates('pulse-rotation',8);
+const budget=aggregates('local-budget',8);
+assert.equal(new Set(gates.map(r=>r.method)).size,9);
+assert.equal(new Set(localFilm.map(r=>r.method)).size,8);
+assert.equal(gates.filter(r=>r.field_averaging==='C2').length,18);
+for (const r of gates) {
+  assert.equal(+r.n,[48,48,48,6,1,6,24,30,24][+r.gate-1]);
+  assert(+r.passing>=0 && +r.passing<=+r.n);
+  assert(+r.mean>=0 && +r.mean<=100);
+}
+for (const r of localFilm) {
+  assert.equal(+r.references_per_condition,300);
+  assert.equal(+r.conditions,12);
+  assert.equal(+r.local_both_correct_n + +r.local_one_correct_n + +r.local_neither_correct_n,12);
+  assert(Math.abs(+r.fair_ES-r.reference_self-r.excess)<1e-10);
+  assert.equal(r.field_averaging,['NeuralMAG','MagneX'].includes(r.method)?'C2':'none');
+  const p=rotation.find(a=>a.model===r.method);
+  assert.equal(+p.pairs,12);
+  assert(+p.lo95<=+p.mean_rms && +p.mean_rms<=+p.hi95);
+}
+for(const b of budget) assert(Math.abs(+b.MuMax3_RMSE_pp-b.FLARE_RMSE_pp-b.advantage_pp)<1e-10);
+console.log('Verified four paper downloads and independent sample counts.');

@@ -1,0 +1,82 @@
+method,field_averaging,gate,name,mean,passing,n
+NeuralMAG,C2,1,Energy loss,29.36336672692185,8,48
+NeuralMAG,C2,2,Precession,49.47656199551014,22,48
+NeuralMAG,C2,3,Restart,26.54489221749286,6,48
+NeuralMAG,C2,4,Local transport,76.91531271728117,6,6
+NeuralMAG,C2,5,Susceptibility,62.886205482712825,1,1
+NeuralMAG,C2,6,Longitudinal relaxation,76.93825020877716,6,6
+NeuralMAG,C2,7,Edge canting,98.47906700735814,24,24
+NeuralMAG,C2,8,Wall width,99.86804481980828,30,30
+NeuralMAG,C2,9,Wall mobility,85.87483825804294,24,24
+MagneX,C2,1,Energy loss,8.893522452981411,0,48
+MagneX,C2,2,Precession,25.13477169379622,5,48
+MagneX,C2,3,Restart,8.033337138830108,0,48
+MagneX,C2,4,Local transport,76.91531279189246,6,6
+MagneX,C2,5,Susceptibility,62.88616179561602,1,1
+MagneX,C2,6,Longitudinal relaxation,76.93831216625661,6,6
+MagneX,C2,7,Edge canting,99.46384738920294,24,24
+MagneX,C2,8,Wall width,99.9015735490747,30,30
+MagneX,C2,9,Wall mobility,82.98561057093629,24,24
+AD,none,1,Energy loss,2.602953085224426,0,48
+AD,none,2,Precession,7.93716996957031,0,48
+AD,none,3,Restart,8.987395233289298,0,48
+AD,none,4,Local transport,12.37716115553915,0,6
+AD,none,5,Susceptibility,12.304333626234124,0,1
+AD,none,6,Longitudinal relaxation,42.18625877597069,1,6
+AD,none,7,Edge canting,8.928430138967494,0,24
+AD,none,8,Wall width,40.69323414971127,9,30
+AD,none,9,Wall mobility,9.15368308432158,0,24
+CNO-FM,none,1,Energy loss,0.4238496265061593,0,48
+CNO-FM,none,2,Precession,1.8483595769285321,0,48
+CNO-FM,none,3,Restart,5.635653943341606,0,48
+CNO-FM,none,4,Local transport,3.0465456754403015,0,6
+CNO-FM,none,5,Susceptibility,24.014915588307137,0,1
+CNO-FM,none,6,Longitudinal relaxation,30.808980552829027,0,6
+CNO-FM,none,7,Edge canting,35.4031152974513,5,24
+CNO-FM,none,8,Wall width,39.69572384598324,8,30
+CNO-FM,none,9,Wall mobility,9.100432232341594,0,24
+DPOT-Ti,none,1,Energy loss,1.076272535848179,0,48
+DPOT-Ti,none,2,Precession,7.49600486998508,0,48
+DPOT-Ti,none,3,Restart,10.589389291430019,0,48
+DPOT-Ti,none,4,Local transport,5.609244030248547,0,6
+DPOT-Ti,none,5,Susceptibility,36.01316792344244,0,1
+DPOT-Ti,none,6,Longitudinal relaxation,32.739825769795026,1,6
+DPOT-Ti,none,7,Edge canting,39.924196503675574,6,24
+DPOT-Ti,none,8,Wall width,42.32319749247674,9,30
+DPOT-Ti,none,9,Wall mobility,47.61452003595312,9,24
+FNO,none,1,Energy loss,0.26360661169743266,0,48
+FNO,none,2,Precession,2.300289908545933,0,48
+FNO,none,3,Restart,8.155308755681892,0,48
+FNO,none,4,Local transport,11.055085540921823,0,6
+FNO,none,5,Susceptibility,8.10394576286149,0,1
+FNO,none,6,Longitudinal relaxation,38.4672400626007,1,6
+FNO,none,7,Edge canting,82.8816512973452,24,24
+FNO,none,8,Wall width,94.54457148040096,30,30
+FNO,none,9,Wall mobility,93.72503648565136,24,24
+U-Net,none,1,Energy loss,1.262161979869681,0,48
+U-Net,none,2,Precession,6.019012733140943,0,48
+U-Net,none,3,Restart,7.3444453447372355,0,48
+U-Net,none,4,Local transport,11.987733200537422,0,6
+U-Net,none,5,Susceptibility,41.25160731567413,0,1
+U-Net,none,6,Longitudinal relaxation,39.56713302250295,1,6
+U-Net,none,7,Edge canting,49.13398858425064,11,24
+U-Net,none,8,Wall width,89.62723774440731,30,30
+U-Net,none,9,Wall mobility,87.97710041431235,24,24
+Identity,none,1,Energy loss,9.09090909090909,0,48
+Identity,none,2,Precession,9.09090909090909,0,48
+Identity,none,3,Restart,9.09090909090909,0,48
+Identity,none,4,Local transport,9.09090909090909,0,6
+Identity,none,5,Susceptibility,7.745243110904064,0,1
+Identity,none,6,Longitudinal relaxation,16.41885574579698,0,6
+Identity,none,7,Edge canting,8.924884369698903,0,24
+Identity,none,8,Wall width,13.553658988740882,0,30
+Identity,none,9,Wall mobility,9.09090909090909,0,24
+Reference check,none,1,Energy loss,99.99999142492936,48,48
+Reference check,none,2,Precession,99.9997470097183,48,48
+Reference check,none,3,Restart,99.99999876653202,48,48
+Reference check,none,4,Local transport,76.85126982937489,6,6
+Reference check,none,5,Susceptibility,70.83489609974585,1,1
+Reference check,none,6,Longitudinal relaxation,72.74453365011668,6,6
+Reference check,none,7,Edge canting,99.99999999998641,24,24
+Reference check,none,8,Wall width,99.99999999989615,30,30
+Reference check,none,9,Wall mobility,99.99999999518961,24,24

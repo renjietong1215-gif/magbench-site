@@ -131,6 +131,12 @@ function resources(){
   <h2>${t('Thin-film measurements','薄膜分项评测')}</h2>
   <div class="actions"><a class="btn" href="downloads/film-all.csv" download>${icon('download')}${t('Five dimensions · CSV','五项指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
   ${physical.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/film-${d}.csv">CSV</a></div>`).join('')}
+  <h2>${t('Paper results','论文数据')}</h2>
+  <p>${t('These experiments have separate inputs and sampling budgets. Their scores do not enter the homepage rankings.','各实验的输入和采样预算独立，结果不计入首页排名。')}</p>
+  <div class="resource"><b>${t('Local pulses','局域脉冲')}</b><span>${t('12 conditions · 150 K','12 组条件 · 150 K')}</span><a href="downloads/local-film.csv" download>CSV</a></div>
+  <div class="resource"><b>${t('Pulse rotation','脉冲末旋转对照')}</b><span>${t('12 pairs per method','每种方法 12 对')}</span><a href="downloads/pulse-rotation.csv" download>CSV</a></div>
+  <div class="resource"><b>${t('Probability error','事件概率误差')}</b><span>${t('8 H200 budgets','8 档 H200 预算')}</span><a href="downloads/local-budget.csv" download>CSV</a></div>
+  <div class="resource"><b>${t('Nine physical tests','九项物理检查')}</b><span>${t('7 methods · 2 controls','7 种方法 · 2 个对照')}</span><a href="downloads/physical-nine.csv" download>CSV</a></div>
   <h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
   ${window.baselines.map(r=>`<div class="resource"><b>${r.model}</b><span>${sys(r.systems.length===3?'all':r.systems[0])}</span><a href="${repo}/blob/main/examples/${r.file}.py">Python</a><a href="reports/${r.file}.json" download>JSON</a><button data-preview="${r.results[0].gate}" data-index="${window.baselines.indexOf(r)}">${t('Inspect','查看')}</button></div>`).join('')}
   <h2>${t('Contribute a model','贡献模型')}</h2><p>${t('Reproduce the run locally, then open a pull request with the adapter, environment and per-condition JSON. Include the checkpoint version, license, download link and SHA-256 digest for a learned model. Only share files you have permission to distribute.','本地复跑后，通过拉取请求提供适配器、环境与逐条件 JSON。学习模型请附权重版本、许可、下载链接和 SHA-256 校验值。仅分享有权再分发的文件。')}</p>

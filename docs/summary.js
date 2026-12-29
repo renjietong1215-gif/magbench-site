@@ -12,8 +12,8 @@ const summaryRows = [
   {key:'DPOT-Ti', grid:256, fp:64, batch:32, complete:758, tail:1, share:0.6042539162112961, degrees:34.262169601869495, draws:1},
   {key:'Schaffer–Exl AD', grid:256, fp:64, batch:128, complete:576, tail:1, share:0.8371207916272412, degrees:35.957291097451076, draws:1},
   {key:'CNO-FM', grid:256, fp:64, batch:16, complete:108, tail:1, share:0.9176938028255427, degrees:51.45332906885586, draws:1},
-  {key:'NeuralMAG', grid:256, conditions:1, draws:1, degrees:30.69364235607831, fp:32, batch:32, complete:0, tail:32, share:0.0172, interval:[0.54784,0.55296]},
-  {key:'MagneX', grid:256, conditions:1, draws:1, degrees:71.13740353016875, fp:32, batch:32, complete:0, tail:32, share:0.0164, interval:[0.52224,0.52736]}
+  {key:'NeuralMAG', grid:256, conditions:12, draws:1, degrees:54.04058028926256, fp:32, batch:32, complete:0, tail:32, share:0.00664, interval:[0.20992,0.21504]},
+  {key:'MagneX', grid:256, conditions:12, draws:1, degrees:74.61172839130603, fp:32, batch:32, complete:0, tail:32, share:0.00776, interval:[0.24576,0.25088]}
 ].map(r=>({conditions:100, ...r, name:methodName(r.key), throughput:r.complete+r.tail*r.share,
   angle:r.degrees==null ? null : r.degrees/180*100}));
 
@@ -30,6 +30,7 @@ function summaryRanks(metric) {
 function summaryTitle(key) {
   return key==='angle' ? t('Test-set angular error','测试集角误差') : t('60 s throughput','60 秒吞吐量');
 }
+const localAngles = {"NeuralMAG": [32.95, 30.43], "MagneX": [36.15, 57.52]};
 function summaryRules() {
   return `<h3>${summaryTitle('throughput')} ↑</h3>
     <p>${t('Each run uses one H200. Each trajectory repeats the 256 × 256 initial state and current pulse of the first test case. Evolution continues after the pulse ends.',
@@ -37,8 +38,8 @@ function summaryRules() {
     <p>${t('Equivalent trajectories count completed fields plus the fraction of the final batch inside the window. For the two solvers that finish no fields in 60 s, we estimate progress from the midpoint of a 16-step polling interval.',
     '等效轨迹数为完整交付数加上尾批按时间比例折算的条数。两种求解器在 60 秒内没有交付完整终态，每 16 步记录一次进度，取截止时所在区间的中点折算。')}</p>
     <h3>${summaryTitle('angle')} ↓</h3>
-    <p>${t('Dataset A has 100 test conditions with five thermal reference fields each. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns.',
-    'Dataset A 测试集有 100 组条件，每组 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。')}</p>
+    <p>${t('NeuralMAG and MagneX cover the first 12 distinct initial states in the Dataset A test split. The other methods cover all 100. Each case has five reference fields. Read out the field after a 0.2–1 ns pulse and 3.5 ns of relaxation. These endpoints span 3.7–4.5 ns.',
+    'NeuralMAG 和 MagneX 覆盖 Dataset A 测试集的前 12 个不同初态，其余方法覆盖全部 100 组。每组有 5 个热涨落参考终态。通电 0.2–1 ns，撤流 3.5 ns 后读出磁化场，终态时刻为 3.7–4.5 ns。')}</p>
     <p>${t('Normalize both magnetization vectors at each cell. Take the arccosine of their dot product clipped to [−1, 1]. Average over cells and every prediction–reference pair within each condition, then average equally over the conditions measured for each method. Divide the mean angle by 180° and express it as a percentage. All eight methods are ranked by this mean.',
     '将每个网格点的两个磁化矢量归一化，点积截到 [−1, 1] 后取反余弦。每组内对所有网格点、所有预测与参考的配对求均值，再对各方法已测的条件等权平均。平均夹角除以 180°，用百分数表示。八种方法按实测均值从低到高排名。')}</p>`;
 }
@@ -58,10 +59,10 @@ function showSummaryRow(r) {
       'DPOT 在 256 × 256 全场上微调，按 8 × 8 分块，仅对位置编码插值。撤流时保留十帧历史，每段不足 250 ps 的余量按实际时长推进。'),
     'CNO':t('CNO processes the 256 × 256 field directly. Each level doubles its spatial dimensions relative to training at 128 × 128. The filters, sampling ratios and learned weights stay fixed.',
       'CNO 直接处理 256 × 256 全场。相对于 128 × 128 训练网格，各层空间尺寸加倍，滤波器、采样倍率和权重保持不变。'),
-    'NeuralMAG':t('A real-space network estimates the demagnetizing field during RK4 integration.',
-      '在 RK4 积分过程中，实空间网络估计退磁场。'),
-    'MagneX':t('A learned demagnetization operator supplies the field during RK4 integration.',
-      '在 RK4 积分过程中，用训练好的退磁算子计算退磁场。')
+    'NeuralMAG':t('NeuralMAG uses a real-space network. At every RK4 stage it evaluates the demagnetizing field in two orientations 180° apart, rotates the second field back and averages them.',
+      'NeuralMAG 使用实空间网络。每个 RK4 子步分别在原方向和旋转 180° 后求退磁场，将第二个场旋回后取平均。'),
+    'MagneX':t('MagneX uses a Fourier operator. At every RK4 stage it evaluates the demagnetizing field in two orientations 180° apart, rotates the second field back and averages them.',
+      'MagneX 使用傅里叶算子。每个 RK4 子步分别在原方向和旋转 180° 后求退磁场，将第二个场旋回后取平均。')
   }[r.name];
   const direct = {FNO:['38,812.22','24.08%'],'U-Net':['12,150.75','18.52%']}[r.name];
   const roll = direct ? `<p>${t(`The training target was 3.5 ns after shutoff. With the same weights and just two calls, one per physical phase, throughput was ${direct[0]} per 60 s and test error was ${direct[1]}. The 10 ns timing in that comparison extrapolated beyond the trained relaxation time.`,
@@ -79,6 +80,10 @@ function showSummaryRow(r) {
     <div class="formula">${r.complete.toLocaleString('en-US')} + ${r.tail} × ${(r.share*100).toFixed(4)}% ≈ ${formatCount(r.throughput)}</div>
     <p>${progress} ${t('Batch size','主批量')} ${r.batch} · ${r.fp===16?'FP16 / FP32':'FP'+r.fp}</p>
     <h3>${summaryTitle('angle')}</h3>${accuracy}
+    ${r.conditions===12 ? `<h3>${t('Local pulse check','局域脉冲复测')}</h3>
+    <p>${t('The paper uses four thermal paths and 300 MuMax3 references for each of 12 local pulses on a shared film.', '论文另用同一初态的 12 组局域脉冲，每组 4 条热轨迹，分别与 300 条 MuMax3 参考比较。')}</p>
+    <p>${t('At pulse shutoff','脉冲末')} <b>${localAngles[r.name][0].toFixed(2)}°</b> · ${t('After relaxation','弛豫末')} <b>${localAngles[r.name][1].toFixed(2)}°</b></p>
+    <p><a download href="downloads/local-film.csv">${t('Film observables (CSV)','薄膜物理量（CSV）')}</a> · <a download href="downloads/physical-nine.csv">${t('Nine tests on separate systems (CSV)','独立体系的九项测试（CSV）')}</a></p>` : ''}
     ${r.name==='AD' ? `<h3>${t('Separate check · 12 local pulses','独立复测 · 12 组局域脉冲')}</h3>
     <p>${t('The same AD weights were evaluated on one initial field with local pulses at four sites. Each condition pairs one prediction with 300 MuMax3 reference fields. This check is separate from the leaderboard.',
       '使用同一份 AD 权重，在同一初态的四个位置施加局域脉冲。每组用 1 个预测场与 300 个 MuMax3 参考场逐一比较。这 12 组结果单独报告，不计入首页排名。')}</p>
