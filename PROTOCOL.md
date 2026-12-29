@@ -28,6 +28,24 @@ Normalize both vectors at every cell, clamp their dot product to $[-1,1]$ and ta
 
 **Single-condition measurements.** NeuralMAG and MagneX each produced one trajectory for the same first held-out input. Both used 6,320 pulse steps and 35,000 relaxation steps at 0.1 ps per step. We used the spatial axis convention of the NeuralMAG demagnetization operator and projected the MagneX spectrum onto the Hermitian constraints of the real inverse transform. Each final field was compared with all five references for that input. Both estimates enter the ranking. Their ranks describe the observed errors on this input and cannot establish performance across all 100 conditions. The method details and the CSV column `test_conditions` report the coverage. The separate 10 ns throughput measurements are unchanged.
 
+## Dataset A film tests
+
+The [five tabs](docs/downloads/film-all.csv) use the eight homepage checkpoints on a 256 × 256 open film. Each tab orders methods by increasing error, using the full values before display rounding. Each test condition has equal weight within its group.
+
+Select the first 12 distinct initial states in the frozen test manifest, in order. No initial-state group overlaps with training or validation. Each input specifies a spatial current map, pulse duration, temperature and perpendicular field. The five MuMax3 trajectories for each input share these controls and initial state. FLARE, NeuralMAG and MagneX each sample five outcomes per condition. AD, CNO, DPOT, FNO and U-Net each yield a point prediction. The symmetry test uses a separate rotated partner for the first prediction.
+
+Normalize each spin before measurement. Use the field 3.5 ns after pulse shutoff for the reference comparisons. Measure symmetry at shutoff. The hybrid solvers round each phase to the nearest 0.1 ps and use the axis and spectrum corrections described above.
+
+| Tab | Measurement |
+|---|---|
+| Physics | Spatially average the magnetization vector, then average over draws. Take the Euclidean distance between the predicted and reference vectors. |
+| Spin texture | Average spin dot products at separations of 1, 2, 4, 8, 16, 32 and 64 cells along each axis, using pairs inside the film. Average over draws, then compute RMSE between the two sets of 14 correlations. |
+| Symmetry | Apply a half-turn about z to the positions and spin vectors. Rotate and negate the current map and negate its amplitude to account for the fixed polarizer. Couple the noise by the same rotation. Rotate the partner prediction back and take the spatial RMS vector difference. |
+| Thermal | Compute the empirical Wasserstein distance W₁ between distributions of the spatial mean of m_z. For equal sample counts, average absolute differences of sorted observations. For a single output, average its absolute differences from the five references. Report the population standard deviation within each set of draws separately. |
+| Generalization | Average the cellwise angle in degrees over all prediction–reference pairs within a condition. Average the conditions at each temperature, then take the largest group mean. The 30, 150 and 300 K groups have 2, 6 and 4 conditions. The drive, field and initial state can vary with temperature. This measures robustness across held-out conditions within Dataset A. |
+
+For the first four tabs average the per-condition errors over all 12 inputs. Within-condition standard deviations use the same averaging. The [local kit](#local-evaluation-kit) has its own inputs, weights and scoring rules.
+
 ## Local evaluation kit
 
 The `MagBench-P2-v1` evaluator runs the separate [128 × 32 current pulse](#current-pulse) with `--dimension pulse`. Use `--dimension all` for six dimensions or select `physics`, `texture`, `symmetry`, `thermal`, `generalization` or `cost` individually. The CLI defaults to `physics` (`MB9-v1`, nine checks over 235 conditions). Only physics accepts `--system`.
@@ -214,6 +232,8 @@ The local evaluator times single-field film calls using the generalization base 
 The historical measurements used one NVIDIA H200 in eager mode. At both horizons they recorded single-field latency, median throughput in fields/s over ten passes of 96 fields in batches of 48, and peak PyTorch reserved GPU memory in MiB including cache at batch sizes 1 and 48. Local `cost` reports omit batch throughput and GPU memory.
 
 ## Leaderboard scoring
+
+The following scoring rules apply to the archived local kit.
 
 The P2 v2 tables report measurements for [eight methods](README.md#methods) on thin films, single spins and domain walls. Each model uses a fixed checkpoint per system. The film tests use a 128 × 32 grid. The [homepage summary](#homepage-summary) uses a separate 256 × 256 workload. A shared method name does not establish that two runs used the same checkpoint or inference code. Local reports and CPU controls leave published rankings unchanged.
 

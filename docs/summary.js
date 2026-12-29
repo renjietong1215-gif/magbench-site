@@ -1,6 +1,6 @@
 'use strict';
 // The 256 × 256 experiment is independent of the 1,024-field timing reports.
-// Only the literature key is shared with the other experiments.
+// The five Dataset A panels use these same model checkpoints.
 const methodName = key => ({
   'Schaffer–Exl AD':'AD', 'DPOT-Ti':'DPOT', 'CNO-FM':'CNO'
 })[key] || key;
@@ -85,6 +85,7 @@ function showSummaryRow(r) {
     <p>${t('Mean angular error at pulse shutoff','通电末平均夹角')} <b>29.49°</b><br>
     ${t('Mean angular error after 3.5 ns of relaxation','撤流 3.5 ns 后平均夹角')} <b>32.54°</b></p>
     <p><a download href="downloads/ad-local.csv">${t('Download the local pulse results (CSV)','下载局域脉冲汇总（CSV）')}</a></p>` : ''}
+    ${typeof filmLinks==='function'?filmLinks(r.name):''}
     <button class="text-link" data-summary-rules>${icon('info',16)} ${t('Measurement details','查看测量方法')}</button>`,
     `1 × H200 · ${r.grid} × ${r.grid}`);
 }

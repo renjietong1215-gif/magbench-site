@@ -1,11 +1,13 @@
 # MagBench
 
-[Leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-summary) · [Summary CSV](docs/downloads/summary.csv) · [Physical metrics](PROTOCOL.md#leaderboard-scoring) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
+[Leaderboard](https://renjietong1215-gif.github.io/magbench-site/#rank-summary) · [Summary CSV](docs/downloads/summary.csv) · [Physical metrics](PROTOCOL.md#dataset-a-film-tests) · [Test a model](https://renjietong1215-gif.github.io/magbench-site/#start) · [Download the evaluation kit](https://renjietong1215-gif.github.io/magbench-site/downloads/magbench-mb9-v1.zip) · [Protocol](PROTOCOL.md) · [Contribute](CONTRIBUTING.md)
 
 MagBench compares predictions of magnetization dynamics. The [homepage](https://renjietong1215-gif.github.io/magbench-site/#home) lists AD, FLARE, FNO, U-Net, DPOT, CNO, NeuralMAG and MagneX on a 256 × 256 grid. The [table](https://renjietong1215-gif.github.io/magbench-site/#leaderboard) sorts by equivalent throughput in 60 seconds on a single NVIDIA H200, highest first. Select test-set angular error to rank measured results from lowest to highest.
 
 - **Throughput** measures repeated predictions of the first test case through 10 ns. FNO and U-Net chain predictions across ten 1 ns windows and split the first at pulse shutoff. Each deterministic repeat counts as a field evaluation. FLARE draws independent noise for each phase. The count includes a fractional final batch. NeuralMAG and MagneX returned zero complete fields in the window. Their estimates use measured integration progress.
 - **Angular error** averages the angle between predicted and reference spins over the Dataset A conditions measured for each method, each with five thermal references. The endpoint is 3.5 ns after pulse shutoff. All eight methods enter the ranking. NeuralMAG and MagneX cover only the first condition. The other six methods cover all 100. See the [measurement protocol](PROTOCOL.md#homepage-summary).
+
+The [five thin-film tests](docs/downloads/film-all.csv) use the same eight checkpoints on a common panel of 12 held-out inputs at 256 × 256. Each tab ranks a separate error, lowest first. [Measurement definitions](PROTOCOL.md#dataset-a-film-tests) cover net magnetization, spin correlations, half-turn symmetry, thermal fluctuations and performance across temperatures.
 
 The local evaluation kit supports six dimensions and a separate [128 × 32 pulse experiment](PROTOCOL.md#current-pulse). Its [reference weights](https://github.com/renjietong1215-gif/magbench-site/releases/tag/p2-v2) and JSON reports apply to those workloads.
 
@@ -120,7 +122,7 @@ python tools/flare_pulse.py --batch 128 --streams 4 --graph --variant fuse --out
 Choose **Load results** in [Get started](https://renjietong1215-gif.github.io/magbench-site/#start) or open [docs/index.html](docs/index.html) locally. Reports stay in the browser and leave all published ranks unchanged.
 
 - **Compute** shows latency, throughput, memory use and field error. These are unranked diagnostics.
-- **[Physical metrics](PROTOCOL.md#leaderboard-scoring)** cover physics, spin texture, symmetry, thermal fluctuations and generalization. Rank methods within each dimension by selecting a metric. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#leaderboard-scoring) for measurement precision and the handling of ties.
+- **[Physical metrics](PROTOCOL.md#dataset-a-film-tests)** cover physics, spin texture, symmetry, thermal fluctuations and generalization. Rank methods within each dimension by selecting a metric. For each physics condition, the worst error-to-tolerance ratio `r` gives a score of `100 / (1 + r)`. A condition passes at `r ≤ 1`. See the [scoring rules](PROTOCOL.md#dataset-a-film-tests) for measurement precision and the handling of ties.
 
 The local kit is an open self-test. Its inputs and numerical references are public. Report overlap with training or tuning data. Imported runs remain self-reported. See [how to submit a reproducible model](CONTRIBUTING.md) for code, checkpoint and license metadata.
 
@@ -139,6 +141,7 @@ python tools/check_model_card.py docs/downloads/model-card.json --adapter exampl
 node tests/reports.cjs
 node tests/leaderboard.cjs
 node tests/summary.cjs
+node tests/film.cjs
 ```
 
 After updating the measured aggregates in `docs/summary.js`, run `node tests/summary.cjs --write-csv` to refresh the downloadable table. Node 18+ runs the viewer tests. Run `python tools/build_examples.py` to regenerate the physics controls and `python tools/build_kit.py` to rebuild the download. The static site uses relative URLs under `docs/` and works on GitHub Pages.

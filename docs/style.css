@@ -431,3 +431,13 @@ nav{gap:clamp(14px,1.85vw,28px)}
  .summary-table th .position{margin-right:4px}
  .summary-table .position{font-size:.73rem;width:17px;line-height:18px}
 }
+
+.film-table th:first-child{width:33%}
+.film-table td button.film-value{display:flex;align-items:center;gap:24px;justify-content:flex-end;color:#164ac0}
+.film-value b{min-width:9ch;font-weight:600}
+.film-track{background:#e7edf7;flex:1;border-radius:4px;overflow:hidden;height:6px}
+.film-track i{display:block;background:#528aff;height:100%;border-radius:4px}
+@media(max-width:650px){
+ .film-table thead th:first-child{width:42%}
+ .film-track{display:none}
+}

@@ -1,4 +1,5 @@
 'use strict';
+let localMode=false;
 let view='summary',sortKey='throughput',passMode=false;
 const checkpoints = n=>window.weights.filter(w=>w.model===n);
 const release=()=>repo+'/releases/download/p2-v2/';
@@ -35,7 +36,7 @@ function weightList(n){
  }).join('')}</div>`;
 }
 function weightPage(){
- return lead(t('Reference weights','参考权重'),t('Select a method and system to download the PyTorch state dictionary.','请选择方法和物理体系，下载对应的 PyTorch 状态字典。'))+
+ return lead(t('Local kit weights · P2 v2','本地评测包权重 · P2 v2'),t('Choose a method and system for the local evaluation kit. The Dataset A checkpoints are separate.','按方法和物理体系下载本地评测包权重。Dataset A 榜单使用单独的权重。'))+
  `<div class="actions"><a class="btn" href="downloads/weights.json" download>${icon('file')}${t('Manifest','文件清单')} · JSON</a>
  <a class="btn" href="${release()}SHA256SUMS">${icon('download')}SHA256SUMS</a><a href="NOTICES.txt">${t('Notices','版权声明')}</a></div>
  <div class="weight-list">${names.map((n,i)=>`<section><div class="method-line"><button class="model-link" data-run="${i}">${methodName(n)} ${icon('more',15)}</button>${methodPaper(n)}</div>
@@ -58,11 +59,11 @@ function showDimension(n,d){
  const measurements=metricsOf(d).filter(m=>!m.key.startsWith('passG'));
  pop(dimTitle(d),`<p>${dimText(d)}</p>
  <div class="stat-list">${measurements.map(m=>`<button data-raw="${m.key}" data-idx="${idx}"><span>${m.title} ${direction(m.key)}</span><b>${fmtValue(m.key,runs[n][m.key])}</b><em>›</em></button>`).join('')}</div>
- <div class="actions"><button class="btn small" data-run="${idx}">${methodName(n)}</button><a class="btn small" data-close href="#rank-${d}">${t('Compare models','比较模型')}</a></div>`,methodName(n));
+ <div class="actions"><button class="btn small" data-run="${idx}">${methodName(n)}</button><a class="btn small" data-close href="#local-${d}">${t('Compare models','比较模型')}</a></div>`,methodName(n));
 }
 function showRun(n,onlyWeights=false){
  const info=window.methodInfo[n];
- const files=`<h3>${label('weights')}</h3>${weightList(n)}<a href="#weights" data-close>${t('Download guide and checksums','下载说明及校验值')} →</a>`;
+ const files=`<h3>${t('Local kit weights','本地评测包权重')}</h3>${weightList(n)}<a href="#weights" data-close>${t('Download guide and checksums','下载说明及校验值')} →</a>`;
  const measurements=`<h3>${t('Measurements','实测指标')}</h3>
  <div class="metric-links">${physical.map(d=>`<button class="local-item" data-part="${d}" data-idx="${names.indexOf(n)}">${dimTitle(d)} ↗</button>`).join('')}</div>`;
  pop(methodName(n),`<p>${zh?info.zh:info.en} ${methodPaper(n)}</p>${onlyWeights?files+measurements:measurements+files}`);
@@ -87,13 +88,13 @@ function showMetric(k,n=null,local=null){
      text+=`<div class="stat-list">${metricsOf(d).filter(m=>Object.hasOwn(row,m.key)).map(m=>`<button data-raw="${m.key}" ${local?'data-local="'+imported.indexOf(local)+'"':'data-idx="'+names.indexOf(n)+'"'}><span>${m.title}</span><b>${fmtValue(m.key,row[m.key])}</b><em>›</em></button>`).join('')}</div>`;
    }
  }
- pop(q.title+' '+direction(k),description+text+`<div class="actions"><a data-close href="#rank-${d}" class="btn small">${dimTitle(d)}</a>${n&&!local?`<button class="btn small" data-run="${names.indexOf(n)}">${methodName(n)} · ${label('weights')}</button>`:''}</div>`,dimTitle(d)+' · '+(inScore?t('Scored','计入评分'):t('Diagnostic','辅助指标')));
+ pop(q.title+' '+direction(k),description+text+`<div class="actions"><a data-close href="#local-${d}" class="btn small">${dimTitle(d)}</a>${n&&!local?`<button class="btn small" data-run="${names.indexOf(n)}">${methodName(n)} · ${label('weights')}</button>`:''}</div>`,dimTitle(d)+' · '+(inScore?t('Scored','计入评分'):t('Diagnostic','辅助指标')));
 }
 function legacyNote(){
  return t('The 0.5 and 5 ns measurements are historical diagnostics. They do not affect rankings.','0.5 和 5 ns 数据为历史测试，均不影响排名。');
 }
 function overviewInfo(){
- return `<p>${rubric()}</p>${physical.map(d=>`<h3><a href="#rank-${d}" data-close>${dimTitle(d)} ↗</a></h3><p>${dimText(d)}</p>`).join('')}`;
+ return `<p>${rubric()}</p>${physical.map(d=>`<h3><a href="#local-${d}" data-close>${dimTitle(d)} ↗</a></h3><p>${dimText(d)}</p>`).join('')}`;
 }
 function validateLocal(input){
  const fail=()=>{throw Error(t('Invalid MagBench report.','这份报告未通过格式校验。'))};
@@ -126,11 +127,13 @@ function home(){
 }
 function boardHeader(){
  const summary=view==='summary',csv=view==='controls'?'baselines':view;
- const tabs=['summary',...physical];
- return `<div class="section-head"><h2>${label('home')}<button ${summary?'data-summary-rules':'data-rules'} class="question" aria-label="${label('protocol')}">${icon('info',19)}</button></h2>
+ const film=physical.includes(view)&&!localMode;
+ const tabs=localMode?dims:['summary',...physical];
+ const prefix=localMode?'local':'rank';
+ return `<div class="section-head"><h2>${localMode?t("Local kit · P2 v2","本地评测包 · P2 v2"):label('home')}<button ${summary?'data-summary-rules':film?'data-film-help':'data-rules'} class="question" aria-label="${label('protocol')}">${icon('info',19)}</button></h2>
   <div class="actions"><button class="btn small" data-import title="${t('Load local evaluation results','导入本地评测结果')}">${icon('import',16)}${t('Load results','导入结果')}</button>
-  <a class="btn small" download href="downloads/${csv}.csv">${icon('download',16)}${t('Export CSV','导出 CSV')}</a></div></div>
-  <div class="boards">${tabs.map(d=>`<a href="#rank-${d}" ${view===d?'aria-current="page"':''}>${d==='summary'?icon('chart',18):''}${dimTitle(d)}</a>`).join('')}</div>`;
+  <a class="btn small" download href="downloads/${film?"film-":""}${csv}.csv">${icon('download',16)}${t('Export CSV','导出 CSV')}</a></div></div>
+  <div class="boards">${tabs.map(d=>`<a href="#${prefix}-${d}" ${view===d?'aria-current="page"':''}>${d==='summary'?icon('chart',18):''}${dimTitle(d)}</a>`).join('')}</div>`;
 }
 function revealTab(){
  const bar=$('board-top').querySelector('.boards'),active=bar.querySelector('[aria-current]');
@@ -139,6 +142,7 @@ function revealTab(){
  if(x.right>b.right)bar.scrollLeft+=x.right-b.right+14;
 }
 function table(){
+ if(!localMode&&physical.includes(view))return filmTable();
  const cols=groupKeys(view);
  if(!cols.includes(sortKey))sortKey=cols[0];
  if(view==='summary'){
@@ -217,5 +221,5 @@ function dimensionTasks(){
  return lead(label('tasks'),t('Select a metric to see how it is measured and compare the results.','选择指标，查看测量方法和各模型的实测结果。'))+
  `<div class="dimension-block"><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>
  <p>${t('One H200 delivers 10 ns endpoints. The angular error uses the scheduled endpoints of the measured conditions.','在单张 H200 上测量交付 10 ns 终态的吞吐量，按已测条件各自的终态时刻计算角误差。')}</p>
- <button class="local-item" data-summary-rules>${t('Measurement details','测量方法')}</button></div>`+dims.map(d=>`<div class="dimension-block"><h2><a href="#rank-${d}">${dimTitle(d)} ↗</a></h2><p>${dimText(d)} ${d==='cost'?legacyNote():''}</p>${metricLinks(d)}</div>`).join('')+`<a class="local-item" href="#rank-controls">${dimTitle('controls')} ↗</a>`;
+ <button class="local-item" data-summary-rules>${t('Measurement details','测量方法')}</button></div>`+filmOverview()+`<h2>${t('Local kit · P2 v2','本地评测包 · P2 v2')}</h2>`+dims.map(d=>`<div class="dimension-block"><h2><a href="#local-${d}">${dimTitle(d)} ↗</a></h2><p>${dimText(d)} ${d==='cost'?legacyNote():''}</p>${metricLinks(d)}</div>`).join('')+`<a class="local-item" href="#rank-controls">${dimTitle('controls')} ↗</a>`;
 }

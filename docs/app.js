@@ -88,7 +88,7 @@ function start(){
   <h2>${t('Evaluate all six dimensions','一次跑完六个维度')}</h2>
   ${snippet('python -m magbench my_model.py --dimension all --out six.json')}
   <p>${t('To run a single dimension, replace all with one of the options below. The cost test records local latency at 0.5 and 5 ns and field error at 0.5 ns.','将 all 替换成下方任一参数即可单独评测。计算成本测试记录本机在 0.5 和 5 ns 的单条延迟及 0.5 ns 的场误差。')}</p>
-  <div class="metric-links">${dims.map(d=>`<a class="local-item" href="#rank-${d}">${dimTitle(d)} · ${d}</a>`).join('')}</div>
+  <div class="metric-links">${dims.map(d=>`<a class="local-item" href="#local-${d}">${dimTitle(d)} · ${d}</a>`).join('')}</div>
   <h2>${t('Run physics checks by system','按体系单独跑物理检验')}</h2>
   <div class="filters pick">${systems.map(k=>`<button data-system="${k}" aria-pressed="${k==='all'}">${sys(k)}</button>`).join('')}</div>
   <div id="command"></div><p>${t('For stochastic thin-film models, add','随机薄膜模型请加')} <code>--stochastic</code>${t(' to run the full 1,024-draw restart check. It makes 147,792 film calls. Each thermal input always requests 1,024 draws.','，对每个条件做 1,024 次重启采样，总计调用薄膜模型 147,792 次。热自旋每个输入固定抽样 1,024 次。')}</p>
@@ -109,7 +109,7 @@ function command(k){
 function protocol(){
   return lead(t('Evaluation protocol','评分规则'),t('The 256 × 256 leaderboard ranks methods by 60-second throughput or test-set angular error. Higher throughput and smaller angular error are better. Each column ranks methods independently.','256 × 256 榜单可按 60 秒吞吐量或测试集角误差独立排序。吞吐量越高越好，角误差越小越好。'))+`
   <article><h2><a href="#rank-summary">${dimTitle('summary')} · 256 × 256 ↗</a></h2>${summaryRules()}
-  <h2>${t('Evaluation dimensions','分项评测')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
+  <h2>${t('Evaluation dimensions','分项评测')}</h2>${filmOverview()}<h2>${t('Local evaluation kit · P2 v2','本地评测包 · P2 v2')}</h2>${overviewInfo()}<h2>${t('One condition, one score','每个条件单独计分')}</h2>
   <p>${t('Divide each component error by its tolerance and call the largest ratio r. Every component must be within tolerance for the condition to pass.','将各分量误差除以对应的容差，取最大比值 r。只有每个分量都在容差内，这个条件才通过。')}</p>
   <div class="formula">${t('Score','分数')} = 100 / (1 + r) <span>${t('Pass at r ≤ 1','r ≤ 1 时通过')}</span></div>
   <p>${t('At the tolerance boundary a condition scores 50. Missing a required domain-wall feature scores zero. Invalid shapes, nonfinite values and zero vectors stop the run.','误差恰好等于容差时得 50 分。缺失必需的畴壁特征记零分。形状不符、非有限值或零向量都会中止评测。')}</p>
@@ -128,9 +128,9 @@ function resources(){
   <div class="actions">${download(kit,t('Evaluation kit · ZIP','评测包 · ZIP'))}<a class="btn" download href="downloads/baselines.csv">${icon('download')}${t('All baselines · CSV','全部基线 · CSV')}</a></div>
   <article><h2>${t('Measured results','实测结果')}</h2>
   <div class="resource"><b>${dimTitle('summary')}</b><a href="#rank-summary">256 × 256</a><a download href="downloads/summary.csv" aria-label="${t('Download throughput and test-set angular error as CSV','下载吞吐量与测试集角误差 CSV')}">CSV</a></div>
-  <h2>${t('Six evaluation dimensions','六维评测')}</h2>
-  <div class="actions"><a class="btn" href="downloads/all.csv" download>${icon('download')}${t('Six dimensions · CSV','六维原始指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
-  ${dims.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/${d}.csv">CSV</a></div>`).join('')}
+  <h2>${t('Thin-film measurements','薄膜分项评测')}</h2>
+  <div class="actions"><a class="btn" href="downloads/film-all.csv" download>${icon('download')}${t('Five dimensions · CSV','五项指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
+  ${physical.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/film-${d}.csv">CSV</a></div>`).join('')}
   <h2>${t('Reproducible baselines','可复现基线')}</h2><p>${t('All five examples run on a CPU with NumPy. They require no trained weights.','五个示例都可以用 NumPy 在 CPU 上运行，无需训练权重。')}</p>
   ${window.baselines.map(r=>`<div class="resource"><b>${r.model}</b><span>${sys(r.systems.length===3?'all':r.systems[0])}</span><a href="${repo}/blob/main/examples/${r.file}.py">Python</a><a href="reports/${r.file}.json" download>JSON</a><button data-preview="${r.results[0].gate}" data-index="${window.baselines.indexOf(r)}">${t('Inspect','查看')}</button></div>`).join('')}
   <h2>${t('Contribute a model','贡献模型')}</h2><p>${t('Reproduce the run locally, then open a pull request with the adapter, environment and per-condition JSON. Include the checkpoint version, license, download link and SHA-256 digest for a learned model. Only share files you have permission to distribute.','本地复跑后，通过拉取请求提供适配器、环境与逐条件 JSON。学习模型请附权重版本、许可、下载链接和 SHA-256 校验值。仅分享有权再分发的文件。')}</p>
@@ -175,8 +175,8 @@ $('importer').onchange=async function(){
 function loadReports(fresh){
   imported.push(...fresh);
   const d=dims.find(d=>groupKeys(d).some(k=>k in fresh[0].values))||'physics';
-  if(location.hash==='#rank-'+d){table();$('leaderboard').scrollIntoView()}
-  else location.hash='rank-'+d;
+  if(location.hash==='#local-'+d){table();$('leaderboard').scrollIntoView()}
+  else location.hash='local-'+d;
 }
 const dialog=$('details');
 document.addEventListener('click',async e=>{
@@ -217,7 +217,8 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){
 function render(scroll=true){
   const route=location.hash.slice(1);
   const pages={tasks:dimensionTasks,weights:weightPage,start,protocol,resources};
-  const next=route.startsWith('rank-')?route.slice(5):'summary';
+  const next=route.startsWith('local-')?route.slice(6):route.startsWith('rank-')?route.slice(5):'summary';
+  localMode=(route.startsWith('local-')&&dims.includes(next))||['controls','cost'].includes(next);
   if(scroll){view=['summary','controls',...dims].includes(next)?next:'summary';passMode=false;sortKey=groupKeys(view)[0]}
   page=Object.hasOwn(pages,route)?route:'home';
   if(dialog.open)dialog.close();
@@ -227,7 +228,7 @@ function render(scroll=true){
   if(page==='home')home();
   else {$('page').innerHTML=pages[page]();if(page==='start')command('all')}
   if(scroll) {
-    if(route==='leaderboard'||route.startsWith('rank-'))$('leaderboard').scrollIntoView();
+    if(route==='leaderboard'||route.startsWith('local-')||route.startsWith('rank-'))$('leaderboard').scrollIntoView();
     else window.scrollTo(0,0);
   }
 }

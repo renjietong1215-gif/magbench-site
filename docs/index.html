@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MagBench · Benchmarking magnetization dynamics</title>
-<meta name="description" content="Compare magnetization dynamics models by 60-second throughput on one H200 and test-set angular error. Explore six evaluation dimensions and run the Python evaluator locally.">
+<meta name="description" content="Compare magnetization dynamics models by 60-second throughput on one H200 and test-set angular error. Explore five thin-film dimensions and run the Python evaluator locally.">
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" as="font" href="assets/inter.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?grid=256-r15">
+<link rel="stylesheet" href="style.css?grid=256-a1">
 <script defer src="reports.js"></script>
 <script defer src="field.js"></script>
 <script defer src="validate.js"></script>
@@ -19,10 +19,12 @@
 <script defer src="checkpoints.js"></script>
 <script defer src="methods.js"></script>
 <script defer src="scoring.js"></script>
-<script defer src="dimensions.js?grid=256-r16"></script>
-<script defer src="summary.js?grid=256-r17"></script>
-<script defer src="board.js?grid=256-r17"></script>
-<script defer src="app.js?grid=256-r16"></script>
+<script defer src="dimensions.js?grid=256-a1"></script>
+<script defer src="summary.js?grid=256-a1"></script>
+<script defer src="board.js?grid=256-a1"></script>
+<script defer src="film-results.js?grid=256-a1"></script>
+<script defer src="film-board.js?grid=256-a1"></script>
+<script defer src="app.js?grid=256-a1"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -41,7 +43,7 @@
 <section class="wrap board" id="leaderboard"><div id="board-top"></div><div id="score-table"></div><div id="notes"></div></section>
 </div>
 <section id="page" class="wrap" hidden></section>
-<noscript>MagBench needs JavaScript for local comparisons. <a href="downloads/summary.csv">Download the 60-second throughput and test-set angular error results</a>, <a href="downloads/all.csv">explore all six dimensions</a> or <a href="downloads/magbench-mb9-v1.zip">download the Python evaluation kit</a>.</noscript>
+<noscript>MagBench needs JavaScript for local comparisons. <a href="downloads/summary.csv">Download the 60-second throughput and test-set angular error results</a>, <a href="downloads/film-all.csv">explore the five thin-film dimensions</a> or <a href="downloads/magbench-mb9-v1.zip">download the Python evaluation kit</a>.</noscript>
 </main>
 <footer><div class="wrap" id="footer"></div></footer>
 <dialog id="details" aria-labelledby="dialogtitle"></dialog>
