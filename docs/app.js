@@ -132,7 +132,7 @@ function resources(){
   <div class="actions"><a class="btn" href="downloads/film-all.csv" download>${icon('download')}${t('Five dimensions · CSV','五项指标 · CSV')}</a><a class="btn" href="#weights">${icon('download')}${label('weights')}</a></div>
   ${physical.map(d=>`<div class="resource"><b>${dimTitle(d)}</b><a href="#rank-${d}">${t('Rankings','排名')}</a><a download href="downloads/film-${d}.csv">CSV</a></div>`).join('')}
   <h2>${t('Paper results','论文数据')}</h2>
-  <p>${t('These experiments have separate inputs and sampling budgets. Their scores do not enter the homepage rankings.','各实验的输入和采样预算独立，结果不计入首页排名。')}</p>
+  <p>${t('These scores are separate from the rankings. The paper and the film tabs test rotation in separate runs. FLARE uses ten Heun steps for the pulse in the paper and seven Ralston steps on the tabs.','论文数据不计入首页排名。图 2c 和薄膜榜单分别测量旋转误差。脉冲阶段，论文中的 FLARE 采用 10 步 Heun 积分，薄膜榜单采用 7 步 Ralston 积分。')}</p>
   <div class="resource"><b>${t('Local pulses','局域脉冲')}</b><span>${t('12 conditions · 150 K','12 组条件 · 150 K')}</span><a href="downloads/local-film.csv" download>CSV</a></div>
   <div class="resource"><b>${t('Pulse rotation','脉冲末旋转对照')}</b><span>${t('12 pairs per method','每种方法 12 对')}</span><a href="downloads/pulse-rotation.csv" download>CSV</a></div>
   <div class="resource"><b>${t('Probability error','事件概率误差')}</b><span>${t('8 H200 budgets','8 档 H200 预算')}</span><a href="downloads/local-budget.csv" download>CSV</a></div>
