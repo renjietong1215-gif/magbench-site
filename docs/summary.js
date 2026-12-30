@@ -30,7 +30,8 @@ function summaryRanks(metric) {
 function summaryTitle(key) {
   return key==='angle' ? t('Test-set angular error','测试集角误差') : t('60 s throughput','60 秒吞吐量');
 }
-const localAngles = {"NeuralMAG": [32.95, 30.43], "MagneX": [36.15, 57.52]};
+const localAngles = {"NeuralMAG": [32.8, 30.24], "MagneX": [36.0, 56.79]};
+const localCounts = {"NeuralMAG": 20, "MagneX": 20};
 function summaryRules() {
   return `<h3>${summaryTitle('throughput')} ↑</h3>
     <p>${t('Each run uses one H200. Each trajectory repeats the 256 × 256 initial state and current pulse of the first test case. Evolution continues after the pulse ends.',
@@ -81,7 +82,7 @@ function showSummaryRow(r) {
     <p>${progress} ${t('Batch size','主批量')} ${r.batch} · ${r.fp===16?'FP16 / FP32':'FP'+r.fp}</p>
     <h3>${summaryTitle('angle')}</h3>${accuracy}
     ${r.conditions===12 ? `<h3>${t('Local pulse check','局域脉冲复测')}</h3>
-    <p>${t('The paper uses four thermal paths and 300 MuMax3 references for each of 12 local pulses on a shared film.', '论文另用同一初态的 12 组局域脉冲，每组 4 条热轨迹，分别与 300 条 MuMax3 参考比较。')}</p>
+    <p>${t('For each of 12 local pulses on a shared film, the paper compares '+localCounts[r.name]+' thermal paths with 300 MuMax3 references.', '论文另用同一初态的 12 组局域脉冲，每组 '+localCounts[r.name]+' 条热轨迹，分别与 300 条 MuMax3 参考比较。')}</p>
     <p>${t('At pulse shutoff','脉冲末')} <b>${localAngles[r.name][0].toFixed(2)}°</b> · ${t('After relaxation','弛豫末')} <b>${localAngles[r.name][1].toFixed(2)}°</b></p>
     <p><a download href="downloads/local-film.csv">${t('Film observables (CSV)','薄膜物理量（CSV）')}</a> · <a download href="downloads/physical-nine.csv">${t('Nine tests on separate systems (CSV)','独立体系的九项测试（CSV）')}</a></p>` : ''}
     ${r.name==='AD' ? `<h3>${t('Separate check · 12 local pulses','独立复测 · 12 组局域脉冲')}</h3>

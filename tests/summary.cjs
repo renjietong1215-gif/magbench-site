@@ -80,6 +80,8 @@ for(chinese of [false,true]){
         assert(modal.html.includes('physical-nine.csv'));
         const local=fs.readFileSync(path.join(__dirname,'../docs/downloads/local-film.csv'),'utf8').trim().split('\n');
         const fields=local[0].split(','), rec=local.find(s=>s.startsWith(r.name+',')).split(',');
+        const count=Number(rec[fields.indexOf('predictions_per_condition')]);
+        assert(modal.html.includes(count+' thermal paths') || modal.html.includes(count+' 条热轨迹'));
         for (const name of ['pulse_angle_deg','relax_angle_deg']) {
           assert(modal.html.includes(Number(rec[fields.indexOf(name)]).toFixed(2)+'°'));
         }
@@ -178,6 +180,25 @@ function aggregates(file, n) {
   });
 }
 const localFilm=aggregates('local-film',8);
+const curves=aggregates('local-distribution',29);
+for (const film of localFilm) {
+  const pool=Number(film.predictions_per_condition);
+  const points=curves.filter(r=>r.method===film.method);
+  assert.equal(Number(points[0].budget),1);
+  assert.equal(Number(points.at(-1).budget),pool);
+  assert(Math.abs(Number(points.at(-1).RMSE_fixed_reference_pp)-Number(film.RMSE_pp))<1e-10);
+  assert.equal(Number(points.at(-1).RMS_subset_vs_full_pp),0);
+  for(const [i,row] of points.entries()) {
+    assert.equal(+row.events,80);
+    assert.equal(+row.conditions,12);
+    assert.equal(+row.draws_per_condition,pool);
+    assert(+row.lo95_pp <= +row.RMSE_fixed_reference_pp && +row.RMSE_fixed_reference_pp <= +row.hi95_pp);
+    if(i) {
+      assert(+row.budget > +points[i-1].budget);
+      assert(+row.RMSE_fixed_reference_pp <= +points[i-1].RMSE_fixed_reference_pp+1e-10);
+    }
+  }
+}
 const gates=aggregates('physical-nine',81);
 const rotation=aggregates('pulse-rotation',8);
 const budget=aggregates('local-budget',8);
