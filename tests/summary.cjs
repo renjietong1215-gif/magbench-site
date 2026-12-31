@@ -181,6 +181,24 @@ function aggregates(file, n) {
 }
 const localFilm=aggregates('local-film',8);
 const curves=aggregates('local-distribution',29);
+const display=aggregates('local-fig3d',72);
+const grid=[...new Set(curves.map(r=>+r.budget).filter(k=>k<=256))].sort((a,b)=>a-b);
+assert.equal(grid.at(-1),256);
+assert.deepEqual(new Set(display.map(r=>r.method)),new Set(localFilm.map(r=>r.method)));
+for (const film of localFilm) {
+  const n=+film.predictions_per_condition;
+  const fixed=['AD','CNO-FM','DPOT-Ti','FNO','U-Net'].includes(film.method);
+  const points=display.filter(r=>r.method===film.method);
+  assert.equal(n===1,fixed);
+  assert.deepEqual(points.map(r=>+r.budget),grid.filter(k=>fixed||k<=n));
+  for(const r of points) {
+    assert.equal(+r.measured_pool,n);
+    assert.equal(+r.unique_draws,fixed?1:+r.budget);
+    assert.equal(r.kind,fixed?'fixed_point':'subset_without_replacement');
+    const full=curves.find(q=>q.method===film.method&&+q.budget===+r.unique_draws);
+    assert(Math.abs(+r.RMSE_pp-Number(full.RMSE_fixed_reference_pp))<1e-10);
+  }
+}
 for (const film of localFilm) {
   const pool=Number(film.predictions_per_condition);
   const points=curves.filter(r=>r.method===film.method);
@@ -221,4 +239,4 @@ for (const r of localFilm) {
   assert(+p.lo95<=+p.mean_rms && +p.mean_rms<=+p.hi95);
 }
 for(const b of budget) assert(Math.abs(+b.MuMax3_RMSE_pp-b.FLARE_RMSE_pp-b.advantage_pp)<1e-10);
-console.log('Verified four paper downloads and independent sample counts.');
+console.log('Verified six paper downloads, plotted budgets and independent sample counts.');

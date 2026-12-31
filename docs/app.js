@@ -134,7 +134,8 @@ function resources(){
   <h2>${t('Paper results','论文数据')}</h2>
   <p>${t('These scores are separate from the rankings. The paper and the film tabs test rotation in separate runs. FLARE uses ten Heun steps for the pulse in the paper and seven Ralston steps on the tabs.','论文数据不计入首页排名。图 2c 和薄膜榜单分别测量旋转误差。脉冲阶段，论文中的 FLARE 采用 10 步 Heun 积分，薄膜榜单采用 7 步 Ralston 积分。')}</p>
   <div class="resource"><b>${t('Local pulses','局域脉冲')}</b><span>${t('12 conditions · 150 K','12 组条件 · 150 K')}</span><a href="downloads/local-film.csv" download>CSV</a></div>
-  <div class="resource"><b>${t('Event RMSE by sample count','不同样本量的事件误差')}</b><span>${t('Fig. 3d · 80 events','图 3d · 80 个事件')}</span><a href="downloads/local-distribution.csv" download>CSV</a></div>
+  <div class="resource"><b>${t('Event RMSE by budget','各预算下的事件误差')}</b><span>${t('Fig. 3d · 1–256','图 3d · 1–256')}</span><a href="downloads/local-fig3d.csv" download>CSV</a></div>
+  <div class="resource"><b>${t('Sampling uncertainty','抽样不确定性')}</b><span>${t('80 events · full pools','80 个事件 · 全样本')}</span><a href="downloads/local-distribution.csv" download>CSV</a></div>
   <div class="resource"><b>${t('Pulse rotation','脉冲末旋转对照')}</b><span>${t('12 pairs per method','每种方法 12 对')}</span><a href="downloads/pulse-rotation.csv" download>CSV</a></div>
   <div class="resource"><b>${t('Probability error','事件概率误差')}</b><span>${t('8 H200 budgets','8 档 H200 预算')}</span><a href="downloads/local-budget.csv" download>CSV</a></div>
   <div class="resource"><b>${t('Nine physical tests','九项物理检查')}</b><span>${t('7 methods · 2 controls','7 种方法 · 2 个对照')}</span><a href="downloads/physical-nine.csv" download>CSV</a></div>
